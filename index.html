@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d090d">
+  <title>Crown &amp; Rose Airways — Flight Operations</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="#briefing">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav aria-label="Flight workflow">
+        <a id="nav-briefing" href="#briefing" aria-current="page">Before Flight</a>
+        <a id="nav-checklist" href="#checklist">In Flight</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <noscript><p>Enable JavaScript to use the checklist and briefing.</p></noscript>
+    <p class="storage-warning" id="storage-warning" hidden role="status"></p>
+
+    <div class="workspace" id="checklist-view" hidden>
+      <section class="panel" id="checklist" aria-labelledby="checklist-title">
+        <header class="panel-head">
+          <p class="eyebrow">IN FLIGHT · FENIX A320</p>
+          <h1 id="checklist-title" tabindex="-1">Normal checklist</h1>
+          <p>Simulator practice draft. Use your licensed FS2Crew reference for the official wording and responses.</p>
+        </header>
+        <div class="progress-card">
+          <div><span id="progress-label">Checklist progress</span><strong id="progress-percent" aria-hidden="true">0%</strong></div>
+          <progress id="progress" aria-labelledby="progress-label" value="0" max="1"></progress>
+          <p id="progress-status" aria-live="polite"></p>
+        </div>
+        <div class="list-controls" aria-label="Checklist controls">
+          <button id="expand" type="button">Expand all</button>
+          <button id="collapse" type="button">Collapse all</button>
+        </div>
+        <div id="phases"></div>
+      </section>
+
+    </div>
+
+    <div class="workspace" id="briefing-view">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-decoration" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="eyebrow">CREW WORKSPACE <span></span> FENIX A320</p>
+          <h1 id="page-title" tabindex="-1">Before Flight</h1>
+          <p>Import your flight plan and prepare your approach briefing for the session.</p>
+          <a class="button primary" href="#checklist">Open checklist</a>
+        </div>
+        <span class="hero-tag">SIMULATOR ONLY</span>
+      </section>
+      <section class="panel" id="briefing" aria-labelledby="briefing-title">
+        <header class="panel-head">
+          <p class="eyebrow">ARRIVAL PREPARATION</p>
+          <h2 id="briefing-title">Approach briefing</h2>
+          <p>Enter details from your simulator flight plan, charts and ATIS. Leave unknown fields blank.</p>
+        </header>
+        <details class="import-panel">
+          <summary>Import from SimBrief</summary>
+          <div class="import-body">
+            <p>Generate your flight plan in SimBrief first. Fetching shows a preview without changing your briefing.</p>
+            <form id="simbrief-form">
+              <label class="field">
+                <span>Navigraph Alias or SimBrief Pilot ID</span>
+                <input id="simbrief-identity" type="text" maxlength="100" autocomplete="off" spellcheck="false" required>
+              </label>
+              <button type="submit" id="simbrief-fetch">Import latest SimBrief plan</button>
+            </form>
+            <p class="feedback" id="simbrief-status" role="status"></p>
+            <section class="import-preview" id="simbrief-preview" aria-labelledby="simbrief-preview-title" hidden>
+              <h3 id="simbrief-preview-title">Plan preview</h3>
+              <dl id="simbrief-values"></dl>
+              <p>Applying replaces only the fields listed above. Review any remaining values if this is a new flight.</p>
+              <div class="actions">
+                <button class="primary" id="simbrief-apply" type="button">Apply to briefing</button>
+                <button id="simbrief-cancel" type="button">Discard preview</button>
+              </div>
+            </section>
+          </div>
+        </details>
+        <form id="briefing-form">
+          <div id="fields"></div>
+          <div class="actions">
+            <button class="primary" type="submit">Generate briefing</button>
+            <button id="copy" type="button">Copy</button>
+            <button id="print" type="button">Print</button>
+            <button class="quiet" id="clear-briefing" type="button">Clear briefing</button>
+          </div>
+        </form>
+        <p class="feedback" id="feedback" role="status"></p>
+        <section class="brief-output" aria-labelledby="output-title">
+          <h3 id="output-title">Generated briefing</h3>
+          <pre id="output">Your briefing will appear here.</pre>
+        </section>
+        <div class="actions view-actions"><a class="button primary" href="#checklist">Open checklist</a></div>
+      </section>
+    </div>
+    <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Confirm reset</h2>
+      <p id="confirm-message"></p>
+      <div class="actions"><button value="cancel" autofocus>Cancel</button><button class="primary" value="confirm">Confirm</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
