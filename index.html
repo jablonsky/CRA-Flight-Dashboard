@@ -68,7 +68,7 @@
         <details class="import-panel">
           <summary>Import from SimBrief</summary>
           <div class="import-body">
-            <p>Generate your flight plan in SimBrief first. Fetching shows a preview without changing your briefing.</p>
+            <p>Generate your flight plan in SimBrief first. Fetching shows a preview without changing your briefing. Weather included with the plan is a <strong>SimBrief snapshot, not live weather</strong>.</p>
             <form id="simbrief-form">
               <label class="field">
                 <span>Navigraph Alias or SimBrief Pilot ID</span>
@@ -80,7 +80,7 @@
             <section class="import-preview" id="simbrief-preview" aria-labelledby="simbrief-preview-title" hidden>
               <h3 id="simbrief-preview-title">Plan preview</h3>
               <dl id="simbrief-values"></dl>
-              <p>Applying replaces only the fields listed above. Review any remaining values if this is a new flight.</p>
+              <p>Applying updates only the fields listed above. Review imported weather against the simulator and check any retained fields if this is a new flight.</p>
               <div class="actions">
                 <button class="primary" id="simbrief-apply" type="button">Apply to briefing</button>
                 <button id="simbrief-cancel" type="button">Discard preview</button>

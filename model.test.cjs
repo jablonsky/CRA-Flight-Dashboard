@@ -74,3 +74,57 @@ test('auto-advance skips completed phases, wraps if needed, and stops when all a
   all.delete(phases[0].items[0].id);
   assert.equal(nextIncompletePhase(phases.at(-1).id, all).id, phases[0].id);
 });
+
+test('SimBrief import matches airport weather, includes forecast and reports observation values', () => {
+  const { reportIssue } = require('./model.js');
+  const metar = 'METAR EHAM 070020Z 24015G26KT 190V270 4500 -RA SCT008 BKN015 OVC028 07/05 Q1009 TEMPO 1200';
+  const data = readSimbriefPlan({
+    origin: { icao_code: 'EGLL', metar: 'EGLL 070020Z 22009KT 9999 OVC030 08/06 Q1012' },
+    destination: { icao_code: 'EHAM', metar: 'EGLL 070020Z 22009KT 9999 Q1012' },
+    alternate: [{ icao_code: 'EHRD' }, { icao_code: 'EBBR' }],
+    weather: {
+      dest_metar: metar, dest_taf: 'TAF AMD EHAM 070000Z 0700/0806 24014KT 9999 BKN022',
+      altn_metar: ['EBBR 070020Z 00000KT CAVOK Q1013', 'EHRD 070025Z VRB02KT CAVOK Q1010'],
+    },
+  });
+  assert.equal(data.arrivalMetar, metar);
+  assert.equal(reportIssue(metar), 'Issued day 07 at 00:20 UTC');
+  assert.match(data.arrivalTaf, /0700\/0806/);
+  assert.match(data.departureMetar, /^EGLL/);
+  assert.match(data.alternateMetar, /^EHRD.*\n\nEBBR/s);
+  assert.equal(data.wind, '240° at 15, gusting 26 kt');
+  assert.equal(data.visibility, '4500 m');
+  assert.equal(data.ceiling, '1500 ft AGL (BKN)');
+  assert.equal(data.qnh, '1009 hPa');
+  assert.equal(data.atis, undefined);
+  assert.match(briefingText(data), /SIMBRIEF WEATHER SNAPSHOT — NOT LIVE/);
+  assert.deepEqual(normalise(JSON.stringify({ briefing: data })).briefing, data);
+});
+
+test('arrival METAR handles variable wind, US units and unknown layers without using forecast data', () => {
+  const read = (metar, taf) => readSimbriefPlan({
+    origin: { icao_code: 'KLAX' }, destination: { icao_code: 'KSFO', metar, taf },
+  });
+  const v = read('KSFO 070056Z AUTO VRB06KT 1 1/2SM VV003 10/09 A2992 RMK BKN001');
+  assert.equal(v.wind, 'Variable at 6 kt');
+  assert.equal(v.visibility, '1 1/2 SM');
+  assert.equal(v.ceiling, '300 ft AGL (vertical visibility)');
+  assert.equal(v.qnh, '29.92 inHg');
+  const cavok = read('KSFO 070056Z 00000KT CAVOK Q1013');
+  assert.equal(cavok.wind, 'Calm');
+  assert.equal(cavok.visibility, '10 km or more');
+  assert.equal(cavok.ceiling, undefined);
+  assert.equal(read('KSFO 070056Z 00000KT 9999 BKN/// OVC050').ceiling, undefined);
+  const onlyForecast = read('KSFO 070056Z NIL=', 'TAF KSFO 070000Z 0700/0806 09006KT 5SM BKN022');
+  assert.equal(onlyForecast.arrivalMetar, undefined);
+  assert.equal(onlyForecast.wind, undefined);
+  assert.match(onlyForecast.arrivalTaf, /^TAF/);
+});
+
+test('weather preview clears stale reports and unchanged derived fields but retains manual values', () => {
+  const { weatherUpdates } = require('./model.js');
+  const previous = { arrivalMetar: 'EHAM 070056Z 00000KT CAVOK Q1013', arrivalTaf: 'Old report',
+    wind: 'Calm', visibility: '10 km or more', qnh: '1014 hPa', atis: 'B' };
+  assert.deepEqual(weatherUpdates({ arrival: 'EGPH' }, previous),
+    { arrival: 'EGPH', arrivalMetar: '', arrivalTaf: '', wind: '', visibility: '' });
+});

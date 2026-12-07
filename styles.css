@@ -120,3 +120,7 @@ footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem 
 .import-preview dt { color:var(--muted); }
 .import-preview dd { margin:0; overflow-wrap:anywhere; }
 @media print { .import-panel { display:none !important; } }
+
+.weather-note { margin:0 .75rem .65rem; color:var(--muted); font-size:.875rem; }
+.import-preview dd { white-space:pre-wrap; }
+.report-issue { display:block; margin:.2rem 0; color:var(--muted); }

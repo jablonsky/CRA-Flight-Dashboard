@@ -16,7 +16,13 @@ The checklist is an original draft for Fenix A320 practice in Microsoft Flight S
 2. Open **Import from SimBrief** in the approach briefing and enter your Navigraph Alias or SimBrief Pilot ID. Do not enter a password or a SimBrief airframe ID.
 3. Click **Import latest SimBrief plan**, review the preview, and choose **Apply to briefing** or **Discard preview**.
 
-Applying replaces only the fields listed in the preview. Other briefing fields and checklist progress stay unchanged. For a different flight, use **Clear briefing** before importing if you don't want to keep manual values from the previous flight. All imported fields remain editable. The portal doesn't fetch automatically, upload changes to SimBrief, or set minima or approach settings for you. After a successful lookup, it remembers the Alias or Pilot ID in the current browser profile.
+Applying updates only the fields listed in the preview. Other briefing fields and checklist progress stay unchanged. For a different flight, use **Clear briefing** before importing if you don't want to keep manual values from the previous flight. All imported fields remain editable. The portal doesn't fetch automatically, upload changes to SimBrief, or set minima or approach settings for you. After a successful lookup, it remembers the Alias or Pilot ID in the current browser profile.
+
+### SimBrief weather snapshot
+
+When the flight plan includes them, the same import brings in departure, arrival and alternate METARs and TAFs. The preview shows the reports and their issue times where available. CRA fills in the arrival wind, visibility, ceiling and QNH only where it can read the METAR unambiguously. ATIS stays manual. These are plan-time snapshots, not live weather; compare them with current conditions in your simulator.
+
+The preview lists old reports that will be cleared if the new plan has no replacement. It also clears unchanged values derived from those reports when the new plan cannot supply them. Other briefing fields and the in-flight checklist stay unchanged.
 
 ## Source files
 

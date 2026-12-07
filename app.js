@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const { phases, groups, items, storageKey, normalise, clearPhase, nextIncompletePhase, briefingText, simbriefUrl, readSimbriefPlan } = window.CraModel;
+  const { phases, groups, items, storageKey, normalise, clearPhase, nextIncompletePhase, briefingText, simbriefUrl, readSimbriefPlan, reportIds, reportIssue, weatherUpdates } = window.CraModel;
   const byId = id => document.getElementById(id);
   const make = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -165,6 +165,9 @@
     const group = make('details', 'field-group');
     group.open = index === 0;
     group.append(make('summary', '', name));
+    if (fields.some(([id]) => reportIds.includes(id))) {
+      group.append(make('p', 'weather-note', 'METAR is observed weather; TAF is a forecast. Check the report time and compare with current simulator conditions.'));
+    }
     const grid = make('div', 'field-grid');
     fields.forEach(([id, label, kind]) => {
       const field = make('label', kind === 'long' ? 'field wide' : 'field');
@@ -211,6 +214,7 @@
     byId('copy').disabled = true;
     byId('print').disabled = true;
     feedback.textContent = '';
+    if (pendingPlan) showPlanPreview();
   });
 
   briefingForm.addEventListener('submit', event => {
@@ -241,6 +245,7 @@
     renderBriefing();
     save();
     feedback.textContent = 'Briefing cleared.';
+    if (pendingPlan) showPlanPreview();
   }));
 
   const simbriefForm = byId('simbrief-form');
@@ -258,6 +263,20 @@
     pendingPlan = undefined;
     simbriefPreview.hidden = true;
     byId('simbrief-values').replaceChildren();
+  }
+
+  function showPlanPreview() {
+    const list = byId('simbrief-values');
+    list.replaceChildren();
+    for (const [id, value] of Object.entries(weatherUpdates(pendingPlan, state.briefing))) {
+      const detail = make('dd', '', value || 'Will be cleared (not supplied by this plan)');
+      if (value && reportIds.includes(id)) {
+        const issues = value.split(/\n\s*\n/).map(report => reportIssue(report)).filter(Boolean);
+        if (issues.length) detail.append(make('small', 'report-issue', issues.join(' · ')));
+      }
+      list.append(make('dt', '', fieldLabels.get(id)), detail);
+    }
+    simbriefPreview.hidden = false;
   }
 
   simbriefIdentity.addEventListener('input', () => {
@@ -289,11 +308,7 @@
         throw new Error('SimBrief returned an unreadable response. Please try again.');
       }
       pendingPlan = readSimbriefPlan(plan);
-      const list = byId('simbrief-values');
-      Object.entries(pendingPlan).forEach(([id, value]) => {
-        list.append(make('dt', '', fieldLabels.get(id)), make('dd', '', value));
-      });
-      simbriefPreview.hidden = false;
+      showPlanPreview();
       simbriefStatus.textContent = 'Plan ready to review. Your briefing has not changed.';
       try { window.localStorage.setItem(identityKey, identity); } catch { /* optional preference */ }
     } catch (error) {
@@ -315,15 +330,15 @@
 
   byId('simbrief-apply').addEventListener('click', () => {
     if (!pendingPlan) return;
-    Object.entries(pendingPlan).forEach(([id, value]) => {
-      state.briefing[id] = value;
+    Object.entries(weatherUpdates(pendingPlan, state.briefing)).forEach(([id, value]) => {
+      if (value) state.briefing[id] = value; else delete state.briefing[id];
       briefingForm.elements.namedItem(id).value = value;
     });
     save();
     renderBriefing();
     discardPreview();
     simbriefStatus.textContent = 'Plan imported. You can now edit the briefing below.';
-    feedback.textContent = 'Review the imported runway and arrival details against the current simulator conditions.';
+    feedback.textContent = 'Review the imported runway and weather against current simulator conditions. ATIS is not filled by the import.';
     byId('briefing-form').elements.namedItem('flight').focus();
   });
 

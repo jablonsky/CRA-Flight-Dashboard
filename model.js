@@ -35,6 +35,11 @@
       ['da', 'Decision altitude (ft MSL)'], ['dh', 'Decision height (ft AGL)'], ['mda', 'Minimum descent altitude (ft MSL)'],
       ['minimaReference', 'Minima reference'],
     ]],
+    ['SimBrief weather snapshot — not live', [
+      ['departureMetar', 'Departure METAR', 'long'], ['departureTaf', 'Departure TAF', 'long'],
+      ['arrivalMetar', 'Arrival METAR', 'long'], ['arrivalTaf', 'Arrival TAF', 'long'],
+      ['alternateMetar', 'Alternate METAR reports', 'long'], ['alternateTaf', 'Alternate TAF reports', 'long'],
+    ]],
     ['Landing & performance', [
       ['flaps', 'Landing flaps'], ['vapp', 'VAPP (kt)'], ['autobrake', 'Autobrake'],
       ['autoland', 'Autoland', yesNo], ['efis', 'FO EFIS LS required', yesNo],
@@ -84,7 +89,7 @@
       });
       return lines.length ? [name.toUpperCase() + '\n' + lines.join('\n')] : [];
     });
-    return body.length ? ['CROWN & ROSE AIRWAYS — APPROACH BRIEFING', 'MSFS simulator only · Crew-entered data', ...body].join('\n\n') : '';
+    return body.length ? ['CROWN & ROSE AIRWAYS — APPROACH BRIEFING', 'MSFS simulator only · Review imported data against simulator conditions', ...body].join('\n\n') : '';
   }
 
   function simbriefUrl(identity) {
@@ -95,6 +100,74 @@
     url.searchParams.set('client', 'crown-rose-flight-portal');
     url.searchParams.set('json', 'v2');
     return url;
+  }
+
+  const reportIds = ['departureMetar', 'departureTaf', 'arrivalMetar', 'arrivalTaf', 'alternateMetar', 'alternateTaf'];
+  const reportHeader = /^(?:(?:METAR|SPECI|TAF|COR|AMD)\s+)*([A-Z]{4})\s+(?:(?:COR|AMD)\s+)*(0[1-9]|[12]\d|3[01])([01]\d|2[0-3])([0-5]\d)Z(?=\s|$)/i;
+
+  function reportIssue(report) {
+    const match = report.trim().match(reportHeader);
+    return match ? 'Issued day ' + match[2] + ' at ' + match[3] + ':' + match[4] + ' UTC' : '';
+  }
+
+  function weatherReport(station, ...candidates) {
+    if (!station) return '';
+    for (const entry of candidates.flat()) {
+      if (typeof entry !== 'string') continue;
+      const raw = entry.trim();
+      if (raw.match(reportHeader)?.[1].toUpperCase() === station && !/\bNIL\s*=?$/.test(raw)) return raw;
+    }
+    return '';
+  }
+
+  function decodeArrivalMetar(metar) {
+    const match = metar.toUpperCase().match(reportHeader);
+    if (!match || /^(?:TAF|AMD)\b/i.test(metar)) return {};
+    const tokens = metar.toUpperCase().slice(match[0].length).split(/\b(?:RMK|TEMPO|BECMG|NOSIG|PROB[34]0)\b|=/, 1)[0]
+      .trim().split(/\s+/).filter(Boolean);
+    while (['AUTO', 'COR', 'RTD'].includes(tokens[0])) tokens.shift();
+    const values = {};
+    const wind = tokens[0]?.match(/^(VRB|(?:[0-2]\d\d|3[0-5]\d|360))(\d{2,3})(?:G(\d{2,3}))?(KT|MPS|KMH)$/);
+    if (wind) {
+      const [, direction, speed, gust, unit] = wind;
+      values.wind = direction === '000' && Number(speed) === 0 && !gust ? 'Calm'
+        : (direction === 'VRB' ? 'Variable' : direction + '°') + ' at ' + Number(speed) +
+          (gust ? ', gusting ' + Number(gust) : '') + ' ' + { KT: 'kt', MPS: 'm/s', KMH: 'km/h' }[unit];
+    }
+    // Visibility follows the wind and optional direction range; never decode RVR or remarks as visibility.
+    if (wind || /^\/{5}(?:KT|MPS|KMH)$/.test(tokens[0] || '')) tokens.shift();
+    if (/^\d{3}V\d{3}$/.test(tokens[0] || '')) tokens.shift();
+    const first = tokens[0] || '';
+    const mixed = /^\d+$/.test(first) && tokens[1]?.match(/^\d+\/\d+SM$/);
+    if (mixed) values.visibility = first + ' ' + tokens[1].slice(0, -2) + ' SM';
+    else if (first === 'CAVOK' || first === '9999' || first === '9999NDV') values.visibility = '10 km or more';
+    else if (/^\d{4}(?:NDV)?$/.test(first)) values.visibility = Number(first.slice(0, 4)) + ' m';
+    else if (/^[MP]?(?:\d+(?:\.\d+)?|\d+\/\d+)SM$/.test(first)) {
+      values.visibility = first.slice(0, -2).replace(/^M/, 'Less than ').replace(/^P/, 'More than ') + ' SM';
+    }
+    const layers = tokens.map(token => token.match(/^(BKN|OVC|VV)(\d{3})(?:CB|TCU)?$/)).filter(Boolean);
+    if (layers.length && !tokens.some(token => /^(BKN|OVC|VV)\/\/\//.test(token))) {
+      const [, type, height] = layers.reduce((lowest, layer) => Number(layer[2]) < Number(lowest[2]) ? layer : lowest);
+      values.ceiling = Number(height) * 100 + ' ft AGL (' + (type === 'VV' ? 'vertical visibility' : type) + ')';
+    }
+    const qnh = tokens.find(token => /^Q[0-9]{4}$/.test(token) && Number(token.slice(1)) > 0);
+    const altimeter = tokens.find(token => /^A[0-9]{4}$/.test(token) && Number(token.slice(1)) > 0);
+    if (qnh) values.qnh = Number(qnh.slice(1)) + ' hPa';
+    else if (altimeter) values.qnh = (Number(altimeter.slice(1)) / 100).toFixed(2) + ' inHg';
+    return values;
+  }
+
+  function weatherUpdates(planValues, previous) {
+    const updates = { ...planValues };
+    for (const key of reportIds) {
+      if (!updates[key] && previous[key]) updates[key] = '';
+    }
+    // Keep manually edited values. Clear an unchanged auto-filled value if the new plan can't supply it.
+    const oldDerived = decodeArrivalMetar(previous.arrivalMetar || '');
+    for (const [key, value] of Object.entries(oldDerived)) {
+      if (!updates[key] && previous[key] === value) updates[key] = '';
+    }
+    return updates;
   }
 
   function readSimbriefPlan(plan) {
@@ -115,7 +188,12 @@
     const star = val(general.star_ident);
     const transition = val(general.star_trans);
     const runway = val(arrival.plan_rwy).toUpperCase();
-    const alternate = Array.isArray(plan.alternate) ? plan.alternate[0] : plan.alternate;
+    const alternates = Array.isArray(plan.alternate) ? plan.alternate : plan.alternate ? [plan.alternate] : [];
+    const alternate = alternates[0];
+    const wx = plan.weather ?? {};
+    const arrivalMetar = weatherReport(destination, arrival.metar, wx.dest_metar);
+    const alternateReports = type => [...new Set(alternates.map(airport =>
+      weatherReport(icao(airport?.icao_code), airport?.[type], wx['altn_' + type])).filter(Boolean))].join('\n\n');
     const values = {
       flight: flightNumber ? val(general.icao_airline) + flightNumber : val(plan.atc?.callsign),
       departure: origin,
@@ -125,11 +203,18 @@
       star: star && star !== 'NONE' ? [star, transition === 'NONE' ? '' : transition].filter(Boolean).join(' / ') : '',
       elevation: val(arrival.elevation),
       alternate: icao(alternate?.icao_code),
+      departureMetar: weatherReport(origin, plan.origin.metar, wx.orig_metar),
+      departureTaf: weatherReport(origin, plan.origin.taf, wx.orig_taf),
+      arrivalMetar,
+      arrivalTaf: weatherReport(destination, arrival.taf, wx.dest_taf),
+      alternateMetar: alternateReports('metar'),
+      alternateTaf: alternateReports('taf'),
+      ...decodeArrivalMetar(arrivalMetar),
       fuel: units && typeof units === 'string' && /^\d+(?:\.\d+)?$/.test(fuel) ? Number(fuel) + ' ' + units : '',
     };
     return Object.fromEntries(Object.entries(values).filter(([, value]) => value)
-      .map(([key, value]) => [key, value.slice(0, key === 'route' ? 1500 : 160)]));
+      .map(([key, value]) => [key, value.slice(0, key === 'route' || reportIds.includes(key) ? 1500 : 160)]));
   }
 
-  return { phases, groups, items, storageKey, normalise, clearPhase, nextIncompletePhase, briefingText, simbriefUrl, readSimbriefPlan };
+  return { phases, groups, items, storageKey, normalise, clearPhase, nextIncompletePhase, briefingText, simbriefUrl, readSimbriefPlan, reportIssue, reportIds, weatherUpdates };
 });
