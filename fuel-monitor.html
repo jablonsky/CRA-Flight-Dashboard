@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d090d">
+  <title>Fuel &amp; Time Monitor | Crown &amp; Rose Airways</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="dashboard-model.js" defer></script>
+  <script src="fuel-model.js" defer></script>
+  <script src="fuel-report.js" defer></script>
+  <script src="fuel-monitor.js" defer></script>
+  <script src="back-to-top.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html">Flight Plan</a>
+        <a href="performance.html">Performance</a>
+        <a href="converters.html">Converters</a>
+        <a href="fuel-monitor.html" aria-current="page">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <noscript><p>Enable JavaScript to use the fuel monitor.</p></noscript>
+    <div class="workspace fuel-page">
+      <section class="panel" aria-labelledby="fuel-title">
+        <header class="panel-head fuel-heading">
+          <div>
+            <p class="eyebrow">CRA PILOT TOOL · SIMBRIEF COMPARISON</p>
+            <h1 id="fuel-title" tabindex="-1">Fuel &amp; time monitor</h1>
+            <p>Universal fuel and time monitoring for Fenix/FBW A320, FSS E175 and other aircraft. The imported SimBrief OFP supplies fuel quantities, units, reserve and checkpoints; no fixed A320 burn assumptions.</p>
+          </div>
+        </header>
+        <div class="actions"><a class="button" href="fuel-calculator.html">Quick fuel cross-check · A320 / E175</a></div>
+
+        <form id="fuel-import-form" class="fuel-import-form">
+          <label class="field fuel-profile-field">
+            <span>Aircraft for this flight</span>
+            <select id="fuel-profile">
+              <option value="AUTO">Auto — any SimBrief aircraft</option>
+              <option value="A320">Airbus A320 / A32NX</option>
+              <option value="E175">Embraer E175 (FSS)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Navigraph Alias or SimBrief Pilot ID</span>
+            <input id="fuel-simbrief-identity" type="text" maxlength="100" autocomplete="off" spellcheck="false" required>
+          </label>
+          <button class="primary" type="submit" id="fuel-load-plan">Load latest fuel plan</button>
+          <a class="button quiet" href="https://dispatch.simbrief.com/options/new" target="_blank" rel="noopener noreferrer">Open SimBrief <span aria-hidden="true">↗</span></a>
+        </form>
+        <p class="feedback" id="fuel-import-status" role="status">No fuel plan loaded.</p>
+        <p class="fuel-help" id="fuel-profile-tip">Select an aircraft to verify the SimBrief plan matches the simulator.</p>
+
+        <div id="fuel-workspace" hidden>
+          <section class="fuel-summary" aria-label="Fuel plan summary">
+            <div><span>Flight</span><strong id="fuel-flight">—</strong></div>
+            <div><span>Route</span><strong id="fuel-route">—</strong></div>
+            <div><span>Aircraft</span><strong id="fuel-aircraft">—</strong></div>
+            <div><span>Block fuel</span><strong id="fuel-block">—</strong></div>
+            <div><span>Planned landing fuel</span><strong id="fuel-landing">—</strong></div>
+            <div><span>Alternate + reserve</span><strong id="fuel-reference">—</strong></div>
+            <div><span>Planned takeoff</span><strong id="time-planned-takeoff">—</strong></div>
+            <div><span>Planned gate arrival</span><strong id="time-planned-arrival">—</strong></div>
+          </section>
+
+          <section class="fuel-feedback time-feedback" id="time-feedback" aria-labelledby="time-feedback-title">
+            <div><p class="eyebrow">PUNCTUALITY</p><h2 id="time-feedback-title">Waiting for UTC checkpoint entries</h2><p id="time-feedback-text"></p></div>
+            <dl>
+              <div><dt>Latest variance</dt><dd id="time-latest-variance">—</dd></div>
+              <div><dt>Projected landing</dt><dd id="time-projected-landing">—</dd></div>
+              <div><dt>Projected gate arrival</dt><dd id="time-projected-arrival">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="fuel-feedback" id="fuel-feedback" aria-labelledby="fuel-feedback-title">
+            <div><p class="eyebrow">TREND</p><h2 id="fuel-feedback-title">Waiting for an actual fuel entry</h2><p id="fuel-feedback-text"></p></div>
+            <dl>
+              <div><dt>Latest deviation</dt><dd id="fuel-latest-deviation">—</dd></div>
+              <div><dt>Projected landing</dt><dd id="fuel-projected-landing">—</dd></div>
+              <div><dt>Reference margin</dt><dd id="fuel-reference-margin">—</dd></div>
+            </dl>
+          </section>
+
+          <div class="fuel-layout">
+            <section class="fuel-checkpoints" aria-labelledby="fuel-checkpoints-title">
+              <div class="fuel-section-heading">
+                <div><p class="eyebrow">CHECKPOINT LOG</p><h2 id="fuel-checkpoints-title">Planned versus actual</h2></div>
+                <div class="fuel-log-actions">
+                  <button type="button" class="primary" id="fuel-generate-report">Generate flight report</button>
+                  <button type="button" class="quiet" id="fuel-export-log">Export checkpoint log</button>
+                  <button type="button" class="quiet" id="fuel-clear-entries">Clear actual entries</button>
+                </div>
+              </div>
+              <p class="fuel-help">Enter actual fuel from the aircraft display in the SimBrief plan unit (kg or lb) and record UTC at each checkpoint. Convert units first if they differ. Changes save automatically in this browser.</p>
+              <div class="fuel-table-wrap">
+                <table class="fuel-table">
+                  <thead><tr><th scope="col">Checkpoint</th><th scope="col">Phase</th><th scope="col">Planned fuel</th><th scope="col">Minimum</th><th scope="col">Actual fuel</th><th scope="col">Planned UTC</th><th scope="col">Actual UTC</th><th scope="col">Time variance</th><th scope="col">Fuel deviation</th><th scope="col">Note</th></tr></thead>
+                  <tbody id="fuel-checkpoint-rows"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <div class="fuel-chart-stack">
+              <aside class="fuel-chart-card" aria-labelledby="fuel-chart-title">
+                <div class="fuel-section-heading"><div><p class="eyebrow">PROFILE</p><h2 id="fuel-chart-title">Fuel trend</h2></div></div>
+                <div class="fuel-chart-legend"><span><i class="fuel-legend-plan"></i>Planned</span><span><i class="fuel-legend-actual"></i>Actual</span><span><i class="fuel-legend-min"></i>Minimum</span></div>
+                <svg id="fuel-chart" viewBox="0 0 720 350" role="img" aria-label="Planned and actual fuel profile"></svg>
+                <p id="fuel-chart-caption">Add actual fuel entries to build the comparison line.</p>
+              </aside>
+              <aside class="fuel-chart-card" aria-labelledby="time-chart-title">
+                <div class="fuel-section-heading"><div><p class="eyebrow">PUNCTUALITY</p><h2 id="time-chart-title">Time progress</h2></div></div>
+                <div class="fuel-chart-legend"><span><i class="time-legend-early"></i>Very early</span><span><i class="time-legend-plan"></i>Ahead / on time</span><span><i class="time-legend-delay"></i>Delayed</span></div>
+                <svg id="time-chart" viewBox="0 0 720 300" role="img" aria-label="Minutes early or late at recorded checkpoints"></svg>
+                <p id="time-chart-caption">Add actual UTC times to monitor progress.</p>
+              </aside>
+            </div>
+          </div>
+        </div>
+
+        <p class="performance-disclaimer"><strong>Simulator planning aid only.</strong> Fuel projection assumes the latest deviation continues to landing; time projection assumes the remaining planned elapsed and taxi time. Neither models changing weather, routing, holding, configuration, ATC intervention or abnormal operation. “Alternate + reserve” is a SimBrief planning reference, not an operational fuel limit. Always use the simulator aircraft displays and current OFP.</p>
+      </section>
+    </div>
+    <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+  </main>
+  <button class="back-to-top" id="back-to-top" type="button" hidden><span aria-hidden="true">↑</span> Back to top</button>
+</body>
+</html>

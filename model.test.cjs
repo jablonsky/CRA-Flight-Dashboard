@@ -2,9 +2,10 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { phases, groups, items, normalise, clearPhase, briefingText } = require('./model.js');
 
-test('11 phases with unique item and briefing IDs', () => {
-  assert.equal(phases.length, 11);
+test('12 consolidated phases have unique item and briefing IDs', () => {
+  assert.equal(phases.length, 12);
   assert.equal(new Set(items.map(item => item.id)).size, items.length);
+  assert.ok(items.every(item => item.challenge && item.response));
   const fields = groups.flatMap(([, fields]) => fields.map(([id]) => id));
   assert.equal(new Set(fields).size, fields.length);
 });
@@ -30,6 +31,24 @@ test('generated briefing includes only populated fields, with units and user-ent
   assert.match(output, /Decision height \(ft AGL\): 200/);
   assert.match(output, /Missed approach: Follow simulator chart/);
   assert.doesNotMatch(output, /QNH|Autoland/);
+  assert.doesNotMatch(briefingText({ dh: '200' }), /TAKEOFF & DEPARTURE|CLIMB, CRUISE & DESCENT/);
+});
+
+test('one briefing prints each populated phase in flight order with separate runways', () => {
+  const text = briefingText({
+    departureRunway: '27L', v1: '135', cruiseLevel: 'FL350',
+    descentPlan: 'Review the arrival constraints', runway: '18R', autoland: 'No',
+  });
+  assert.match(text, /^CROWN & ROSE AIRWAYS — FULL FLIGHT BRIEFING/);
+  assert.match(text, /TAKEOFF & DEPARTURE[\s\S]*Departure runway: 27L[\s\S]*V1 \(kt\): 135[\s\S]*CLIMB, CRUISE & DESCENT[\s\S]*FL350[\s\S]*APPROACH & LANDING[\s\S]*Arrival runway: 18R/);
+});
+
+test('existing approach fields and checklist progress survive the briefing update', () => {
+  const saved = {
+    checked: [items[0].id],
+    briefing: { runway: '18R', qnh: '1012 hPa', dh: '200', autoland: 'No', taxi: 'Via A', route: 'DCT REDFA' },
+  };
+  assert.deepEqual(normalise(JSON.stringify(saved)), saved);
 });
 
 const { simbriefUrl, readSimbriefPlan } = require('./model.js');
@@ -63,6 +82,55 @@ test('SimBrief rejects unusable plans and leaves unprovided fields out', () => {
     origin: { icao_code: 'egll' }, destination: { icao_code: 'egph', plan_rwy: '00' },
     atc: { callsign: 'CRA19' }, fuel: { plan_landing: 2000 }, params: { units: 'unknown' },
   }), { flight: 'CRA19', departure: 'EGLL', arrival: 'EGPH' });
+});
+
+test('SimBrief imports planned departure runway and SID without changing the separate arrival runway', () => {
+  const plan = {
+    origin: { icao_code: 'EGLL', plan_rwy: ' 27l ' },
+    destination: { icao_code: 'EBBR', plan_rwy: '25L' },
+    general: { route: 'DET2G DET Q70 KOK KOK9A', sid_ident: 'DET2G', sid_trans: 'NONE' },
+  };
+  const values = readSimbriefPlan(plan);
+  assert.equal(values.departureRunway, '27L');
+  assert.equal(values.sid, 'DET2G');
+  assert.equal(values.runway, '25L');
+  assert.equal(values.initialAltitude, undefined);
+  const generated = briefingText(values);
+  assert.match(generated, /Departure runway: 27L/);
+  assert.match(generated, /SID \/ transition: DET2G/);
+  assert.equal(readSimbriefPlan({ ...plan, general: { sid_ident: 'DET2G', sid_trans: 'DET' } }).sid, 'DET2G / DET');
+});
+
+test('SimBrief does not guess a departure runway or SID from route text', () => {
+  const values = readSimbriefPlan({
+    origin: { icao_code: 'EGLL', plan_rwy: '00' },
+    destination: { icao_code: 'EBBR' },
+    general: { route: 'DET2G DET Q70 KOK KOK9A', sid_ident: 'none', sid_trans: 'DET' },
+  });
+  assert.equal(values.departureRunway, undefined);
+  assert.equal(values.sid, undefined);
+  assert.equal(values.route, 'DET2G DET Q70 KOK KOK9A');
+});
+
+test('SimBrief imports the planned initial cruise altitude as a flight level', () => {
+  const plan = { origin: { icao_code: 'EGLL' }, destination: { icao_code: 'EBBR' } };
+  for (const [altitude, level] of [[35000, 'FL350'], ['35,000', 'FL350'], ['09000', 'FL090']]) {
+    const values = readSimbriefPlan({ ...plan, general: { initial_altitude: altitude } });
+    assert.equal(values.cruiseLevel, level);
+    assert.equal(values.initialAltitude, undefined);
+    assert.ok(briefingText(values).includes('Planned cruise flight level: ' + level));
+  }
+});
+
+test('missing or unusable SimBrief cruise altitude leaves a manual flight level untouched', () => {
+  const plan = { origin: { icao_code: 'EGLL' }, destination: { icao_code: 'EBBR' } };
+  const previous = { cruiseLevel: 'FL210' };
+  const { weatherUpdates } = require('./model.js');
+  for (const altitude of [undefined, 'N/A', 0, 350, '35001']) {
+    const values = readSimbriefPlan({ ...plan, general: { initial_altitude: altitude } });
+    assert.equal(values.cruiseLevel, undefined);
+    assert.equal({ ...previous, ...weatherUpdates(values, previous) }.cruiseLevel, 'FL210');
+  }
 });
 
 test('auto-advance skips completed phases, wraps if needed, and stops when all are done', () => {

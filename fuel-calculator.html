@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d090d">
+  <title>Quick Fuel Calculator | Crown &amp; Rose Airways</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="back-to-top.js" defer></script>
+  <style>
+    .quick-fuel .calculator-card h2 {font-size:1.5rem}
+    .quick-fuel .fuel-total {background:var(--surface);border:1px solid var(--line);border-radius:.5rem;padding:1rem;margin:.7rem 0}
+    .quick-fuel .fuel-total strong {display:block;color:var(--rose);font-size:clamp(2rem,5vw,3.1rem);line-height:1.2;font-variant-numeric:tabular-nums}
+    .quick-fuel .fuel-total small,.quick-fuel .calc-note{color:var(--muted);font-size:.875rem}
+    .quick-fuel .result-rows{margin:.65rem 0}
+    .quick-fuel .result-rows div{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.42rem 0;border-bottom:1px solid var(--line)}
+    .quick-fuel .result-rows dt{color:var(--muted)}.quick-fuel .result-rows dd{margin:0;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .quick-fuel .fuel-source{color:var(--muted);font-size:.82rem;margin:.65rem 0;overflow-wrap:anywhere}
+    .quick-fuel .fuel-source a{text-decoration:underline}
+    .quick-fuel .comparison{margin-top:1rem}.quick-fuel .comparison h2{font-size:1.5rem}
+    .quick-fuel .comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+    .quick-fuel .fuel-comparison-line{color:var(--muted);min-height:1.5em;margin:.65rem 0}
+    .quick-fuel .fuel-meta{margin:.25rem 0 1rem;color:var(--muted);font-size:.85rem}
+    .quick-fuel .breakdown-bar{display:flex;height:10px;border-radius:4px;overflow:hidden;background:var(--line);margin:.75rem 0}
+    .quick-fuel .breakdown-bar span{min-width:0;display:block}
+    .quick-fuel[data-profile="E175"]{--rose:#8fcaff;--rose-soft:#c5e3ff;--ink:#102335;--line:#456886;--panel:#152332;--surface:#1e3549;--text:#eff7ff;--muted:#baccdd;background:var(--panel)}
+    .quick-fuel[data-profile="E175"] .calculator-card{background:#192b3c}
+    .quick-fuel[data-profile="E175"] .field input,.quick-fuel[data-profile="E175"] .field select{background:#101e2b;border-color:var(--line)}
+    .quick-fuel[data-profile="E175"] button:not(.primary),.quick-fuel[data-profile="E175"] .button:not(.primary){background:#233d52}
+    .quick-fuel[data-profile="E175"] button.primary:hover{background:#b1dcff}
+    @media(max-width:650px){.quick-fuel .comparison-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html">Flight Plan</a>
+        <a href="performance.html" aria-current="page">Performance</a>
+        <a href="converters.html">Converters</a>
+        <a href="fuel-monitor.html">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <div class="workspace">
+      <section class="panel quick-fuel" id="fuel-calculator" data-profile="A320" aria-labelledby="calc-title">
+        <header class="panel-head">
+          <p class="eyebrow" id="profile-label">CRA PERFORMANCE · AIRBUS A320</p>
+          <h1 id="calc-title">Quick fuel cross-check</h1>
+          <p>Estimate fuel from route distance and an editable average burn rate. Compare the estimate with your SimBrief OFP without replacing the flight plan.</p>
+        </header>
+        <noscript><p>Enable JavaScript to use the calculator.</p></noscript>
+        <div class="performance-layout">
+          <form class="calculator-card" id="quick-form" autocomplete="off">
+            <div class="calculator-heading"><div><p class="eyebrow">ASSUMPTIONS</p><h2>Flight estimate</h2></div><button type="button" id="reset-calc">Reset inputs</button></div>
+            <div class="performance-form-grid">
+              <label class="field"><span>Aircraft</span><select id="aircraft"><option value="A320">Airbus A320 / A32NX</option><option value="E175">Embraer E175 (FSS)</option></select></label>
+              <label class="field"><span>Fuel unit</span><select id="unit"><option value="kg">Kilograms (kg)</option><option value="lb">Pounds (lb)</option></select></label>
+              <label class="field"><span>Route distance (NM)</span><input type="number" id="distance" min="1" max="10000" step="any" value="450" required></label>
+              <label class="field"><span>Average ground speed (kt)</span><input type="number" id="speed" min="1" max="750" step="any" value="420" required></label>
+              <label class="field"><span>Airborne time override (min; optional)</span><input type="number" id="time-override" min="1" max="1440" step="any" placeholder="Distance ÷ speed"></label>
+              <label class="field"><span>Average airborne burn (<span data-fuel-unit>kg</span>/h)</span><input type="number" id="burn" min="1" max="100000" step="any" required></label>
+              <label class="field"><span>Taxi-out time (min)</span><input type="number" id="taxi-time" min="0" max="240" step="any" value="15" required></label>
+              <label class="field"><span>Taxi burn (<span data-fuel-unit>kg</span>/h)</span><input type="number" id="taxi-rate" min="0" max="100000" step="any" required></label>
+              <label class="field"><span>Reserve time scenario (min)</span><input type="number" id="reserve-time" min="0" max="360" step="any" value="45" required></label>
+              <label class="field"><span>Reserve burn (<span data-fuel-unit>kg</span>/h)</span><input type="number" id="reserve-rate" min="0" max="100000" step="any" required></label>
+              <label class="field"><span>Contingency (% of trip fuel)</span><input type="number" id="contingency" min="0" max="100" step="any" value="5" required></label>
+              <label class="field"><span>Alternate fuel (<span data-fuel-unit>kg</span>)</span><input type="number" id="alternate" min="0" max="200000" step="any" value="0" required></label>
+              <label class="field"><span>Extra fuel (<span data-fuel-unit>kg</span>)</span><input type="number" id="extra" min="0" max="200000" step="any" value="0" required></label>
+              <div class="field"><span>Aircraft starting assumptions</span><button type="button" id="restore-rates">Restore reference rates</button></div>
+            </div>
+            <p class="fuel-source" id="rate-source"></p>
+            <p class="calc-note">The 45-minute reserve and 5% contingency defaults are editable example scenarios, not regulatory requirements. Alternate and extra fuel default to zero; enter them if applicable. Average airborne speed/burn include climb and descent only approximately.</p>
+            <p class="feedback" id="calc-error" role="status"></p>
+          </form>
+          <section class="calculator-card" aria-labelledby="results-title">
+            <p class="eyebrow">ESTIMATED FUEL</p><h2 id="results-title">Fuel breakdown</h2>
+            <div class="fuel-total"><small>Estimated ramp / block fuel</small><strong id="block-result">—</strong><small id="time-result">Airborne time —</small></div>
+            <dl class="result-rows">
+              <div><dt>Taxi out</dt><dd id="taxi-result">—</dd></div>
+              <div><dt>Trip (airborne)</dt><dd id="trip-result">—</dd></div>
+              <div><dt>Contingency</dt><dd id="cont-result">—</dd></div>
+              <div><dt>Alternate</dt><dd id="alt-result">—</dd></div>
+              <div><dt>Reserve scenario</dt><dd id="reserve-result">—</dd></div>
+              <div><dt>Extra</dt><dd id="extra-result">—</dd></div>
+              <div><dt>Estimated takeoff fuel</dt><dd id="takeoff-result">—</dd></div>
+            </dl>
+            <div class="breakdown-bar" aria-hidden="true" id="fuel-bar"></div>
+            <p class="calc-note" id="alt-note">Alternate fuel not included until entered.</p>
+            <p class="performance-disclaimer"><strong>MSFS cross-check only.</strong> This is a simplified estimate, not approved dispatch planning or a minimum fuel calculation. It does not model weight, wind by altitude, route restrictions, weather, engine variant, tank limits or aircraft performance tables. Use your aircraft-specific SimBrief OFP and simulator displays for the flight.</p>
+          </section>
+        </div>
+        <section class="calculator-card comparison" aria-labelledby="comparison-title">
+          <p class="eyebrow">OPTIONAL · READ-ONLY OFP</p>
+          <h2 id="comparison-title">Compare against SimBrief</h2>
+          <p class="fuel-meta">Enter the OFP trip/block fuel manually or load the latest plan. This compares values only; it does not alter the calculator assumptions or your saved fuel monitor.</p>
+          <form class="fuel-import-form" id="ofp-form">
+            <label class="field"><span>Navigraph Alias or SimBrief Pilot ID</span><input id="ofp-id" type="text" maxlength="100" required></label>
+            <button type="submit" class="primary" id="load-ofp">Load latest OFP fuel</button>
+            <button type="button" id="clear-ofp">Clear comparison</button>
+          </form>
+          <p class="feedback" id="ofp-status" role="status"></p>
+          <div class="comparison-grid">
+            <label class="field"><span>SimBrief trip fuel (<span data-fuel-unit>kg</span>)</span><input id="ofp-trip" type="number" min="0" step="any" placeholder="Optional"></label>
+            <label class="field"><span>SimBrief block fuel (<span data-fuel-unit>kg</span>)</span><input id="ofp-block" type="number" min="0" step="any" placeholder="Optional"></label>
+          </div>
+          <p class="fuel-comparison-line" id="compare-trip">Trip difference —</p>
+          <p class="fuel-comparison-line" id="compare-block">Block difference —</p>
+          <p class="calc-note">Difference = calculator estimate minus OFP. Negative means the estimate is lower; differences are not fuel safety margins.</p>
+        </section>
+        <details class="performance-help">
+          <summary>Model, equations and references</summary>
+          <div>
+            <p>Airborne time (hours) = route distance (NM) ÷ average ground speed (kt), or the optional airborne-time override ÷ 60. Trip fuel = airborne hours × average burn. Taxi and reserve = minutes ÷ 60 × rate. Contingency = trip fuel × entered percentage. Block fuel = trip + taxi + contingency + reserve + alternate + extra. Takeoff fuel = block minus taxi.</p>
+            <p><strong>A320 reference:</strong> EUROCONTROL, <a href="https://www.eurocontrol.int/sites/default/files/2021-03/eurocontrol-standard-inputs-economic-analysis-ed-9.pdf" target="_blank" rel="noopener noreferrer">Standard Inputs for Economic Analyses (edition 9, section 6)</a>. A320 en-route 38.5–41.7 kg/min; rounded midpoint 2,400 kg/h. Taxi 11.5 kg/min = 690 kg/h.</p>
+            <p><strong>E175 reference:</strong> Sioux Falls Regional Airport master plan, <a href="https://20410339.fs1.hubspotusercontent-na1.net/hubfs/20410339/Dev%20Plans/Chapter%203%20-%20Facility%20Requirements.pdf" target="_blank" rel="noopener noreferrer">Facility Requirements, table 3-7</a>, 4,250 lb/h ≈ 1,928 kg/h rounded to 1,930. Taxi 8.2 kg/min = 492 kg/h is a <a href="https://ansperformance.eu/economics/cba/standard-inputs/latest/chapters/rate_of_fuel_burn.html" target="_blank" rel="noopener noreferrer">EUROCONTROL regional-aircraft category proxy</a>, not measured E175-specific data. Reserve burn initially uses the same airborne rate for both aircraft, not a certified holding-rate value.</p>
+            <p>Neither reference is a validated Fenix, FBW or FSS simulator model. For better precision, replace the reference rate with the historical airborne average from your own fuel logs.</p>
+            <p><a href="https://beta.docs.navigraph.com/simbrief/fetching-ofp-data" target="_blank" rel="noopener noreferrer">Navigraph SimBrief OFP fetch documentation</a>. Unit conversion: 1 lb = 0.45359237 kg.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+    <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+  </main>
+  <button class="back-to-top" id="back-to-top" type="button" hidden><span aria-hidden="true">↑</span> Back to top</button>
+<script>
+const PRESETS={A320:{burn:2400,taxi:690,reserve:2400,description:'A320: 2,400 kg/h (rounded EUROCONTROL en-route midpoint); taxi 690 kg/h; reserve scenario uses average airborne rate.'},E175:{burn:1930,taxi:492,reserve:1930,description:'E175: 1,930 kg/h (rounded 4,250 lb/h airport planning estimate); taxi 492 kg/h (regional category proxy); reserve scenario uses average airborne rate.'}};
+const LB_KG=0.45359237;
+function estimate(x){
+ const hours=x.override===null?x.distance/x.speed:x.override/60;
+ const trip=hours*x.burn,taxi=x.taxiTime/60*x.taxiRate,reserve=x.reserveTime/60*x.reserveRate,contingency=trip*x.contingency/100;
+ const block=trip+taxi+reserve+contingency+x.alternate+x.extra;
+ return {hours,trip,taxi,reserve,contingency,alternate:x.alternate,extra:x.extra,block,takeoff:block-taxi};
+}
+function convert(value,from,to){return from===to?value:from==='lb'?value*LB_KG:value/LB_KG;}
+function family(value){const t=String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return /E75L|E75S|E175|ERJ175|ERJ170200|EMBRAER175/.test(t)?'E175':/A320|A20N|A32NX/.test(t)?'A320':'OTHER';}
+function extractOFP(raw,selected){
+ if(!raw?.origin?.icao_code||!raw?.destination?.icao_code)throw Error('No usable flight plan found.');
+ const aircraft=raw.aircraft?.icaocode||raw.aircraft?.name||'Unknown aircraft';
+ if(family(aircraft)!==selected)throw Error('Aircraft mismatch: latest OFP is '+aircraft+', not '+selected+'. No comparison was loaded.');
+ const u=String(raw.params?.units||'').toLowerCase(),unit=/^lbs?$/.test(u)?'lb':/^kgs?$/.test(u)?'kg':null;
+ if(!unit)throw Error('OFP fuel units could not be identified.');
+ const num=v=>v===null||v===undefined||String(v).trim()===''?null:Number(v);
+ const block=num(raw.fuel?.plan_ramp);let trip=num(raw.fuel?.enroute_burn);
+ if(trip===null){const t=num(raw.fuel?.plan_takeoff),l=num(raw.fuel?.plan_landing);if(t!==null&&l!==null)trip=t-l;}
+ if(!Number.isFinite(block)||block<=0||!Number.isFinite(trip)||trip<0)throw Error('OFP trip or block fuel is unavailable.');
+ return {unit,block,trip,aircraft,route:raw.origin.icao_code+' → '+raw.destination.icao_code};
+}
+const $=id=>document.getElementById(id);
+const form=$('quick-form'), aircraft=$('aircraft'),unit=$('unit');
+const requested=new URLSearchParams(location.search).get('aircraft');if(PRESETS[requested])aircraft.value=requested;
+let previousUnit=unit.value;
+const massFields=['burn','taxi-rate','reserve-rate','alternate','extra','ofp-trip','ofp-block'];
+const formatter=new Intl.NumberFormat('en-GB',{maximumFractionDigits:0});
+function number(id){const v=$(id).value.trim();return v===''?null:Number(v);}
+function format(value){return formatter.format(value)+' '+unit.value;}
+function setRates(){
+ const p=PRESETS[aircraft.value];for(const [id,value] of [['burn',p.burn],['taxi-rate',p.taxi],['reserve-rate',p.reserve]])$(id).value=String(Math.round(convert(value,'kg',unit.value)*10)/10);
+ $('rate-source').textContent=p.description+' Reference assumptions are editable; see sources below.';
+ $('fuel-calculator').dataset.profile=aircraft.value;$('profile-label').textContent='CRA PERFORMANCE · '+(aircraft.value==='A320'?'AIRBUS A320':'EMBRAER E175');
+}
+function clearComparison(){for(const id of ['ofp-trip','ofp-block'])$(id).value='';$('ofp-status').textContent='No OFP comparison loaded.';}
+function difference(label,estimateValue,ofp){
+ if(ofp===null||!Number.isFinite(ofp)||ofp<=0)return label+' difference —';
+ const d=estimateValue-ofp;return label+' difference: '+(d>0?'+':'')+format(d)+' ('+(d>0?'+':'')+(100*d/ofp).toFixed(1)+'%)';
+}
+const outputFields=['block-result','time-result','taxi-result','trip-result','cont-result','alt-result','reserve-result','extra-result','takeoff-result'];
+function render(){
+ document.querySelectorAll('[data-fuel-unit]').forEach(el=>el.textContent=unit.value);
+ const x={distance:number('distance'),speed:number('speed'),override:number('time-override'),burn:number('burn'),taxiTime:number('taxi-time'),taxiRate:number('taxi-rate'),reserveTime:number('reserve-time'),reserveRate:number('reserve-rate'),contingency:number('contingency'),alternate:number('alternate'),extra:number('extra')};
+ if(!form.checkValidity()||Object.entries(x).some(([k,v])=>k!=='override'&&(v===null||!Number.isFinite(v)))||(x.override!==null&&!Number.isFinite(x.override))){$('calc-error').textContent='Enter valid non-negative values; distance, speed and airborne burn must be greater than zero.';outputFields.forEach(id=>$(id).textContent='—');$('fuel-bar').replaceChildren();$('compare-trip').textContent='Trip difference —';$('compare-block').textContent='Block difference —';return;}
+ const r=estimate(x);$('calc-error').textContent='';
+ for(const [id,val] of [['block-result',r.block],['taxi-result',r.taxi],['trip-result',r.trip],['cont-result',r.contingency],['alt-result',r.alternate],['reserve-result',r.reserve],['extra-result',r.extra],['takeoff-result',r.takeoff]])$(id).textContent=format(val);
+ const min=Math.round(r.hours*60);$('time-result').textContent='Airborne time '+Math.floor(min/60)+'h '+min%60+'m'+(x.override!==null?' (entered)':' (estimated)');
+ $('alt-note').textContent=x.alternate===0?'Alternate fuel is zero / not included. Add the OFP alternate requirement if applicable.':'Alternate fuel included as entered.';
+ const bar=$('fuel-bar');bar.replaceChildren();for(const [value,color] of [[r.trip,'var(--rose)'],[r.taxi,'#bc9fc5'],[r.contingency,'#dfb36a'],[r.reserve,'#81b6a4'],[r.alternate,'#6b9bbd'],[r.extra,'#9f879a']]){const span=document.createElement('span');span.style.width=100*value/r.block+'%';span.style.background=color;bar.append(span);}
+ $('compare-trip').textContent=difference('Trip',r.trip,number('ofp-trip'));$('compare-block').textContent=difference('Block',r.block,number('ofp-block'));
+}
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',e=>{if(e.target!==aircraft&&e.target!==unit)render();});
+aircraft.addEventListener('change',()=>{setRates();clearComparison();render();});
+unit.addEventListener('change',()=>{for(const id of massFields){let v=number(id);if(v!==null&&Number.isFinite(v))$(id).value=String(Math.round(convert(v,previousUnit,unit.value)*100)/100);}previousUnit=unit.value;render();});
+$('restore-rates').addEventListener('click',()=>{setRates();render();});
+$('reset-calc').addEventListener('click',()=>{const a=aircraft.value,u=unit.value;form.reset();aircraft.value=a;unit.value=u;previousUnit=u;setRates();clearComparison();render();});
+$('clear-ofp').addEventListener('click',()=>{clearComparison();render();});
+for(const id of ['ofp-trip','ofp-block'])$(id).addEventListener('input',()=>{$('ofp-status').textContent='Manual comparison values (confirm the aircraft and units).';render();});
+try{$('ofp-id').value=localStorage.getItem('crown-rose-portal.v1.simbrief-identity')||localStorage.getItem('cra.private.simbriefPilot')||'';}catch{}
+$('ofp-form').addEventListener('submit',async e=>{
+ e.preventDefault();const identity=$('ofp-id').value.trim();if(!identity)return;
+ const button=$('load-ofp');button.disabled=true;aircraft.disabled=true;$('ofp-status').textContent='Loading latest OFP for comparison…';const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),15000);
+ try{const url=new URL('https://www.simbrief.com/api/xml.fetcher.php');url.searchParams.set(/^\d+$/.test(identity)?'userid':'username',identity);url.searchParams.set('json','v2');url.searchParams.set('client','cra-quick-fuel-check');
+ const response=await fetch(url,{signal:controller.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('SimBrief did not return a usable plan.');
+ const value=extractOFP(await response.json(),aircraft.value);$('ofp-trip').value=String(Math.round(convert(value.trip,value.unit,unit.value)*100)/100);$('ofp-block').value=String(Math.round(convert(value.block,value.unit,unit.value)*100)/100);
+ $('ofp-status').textContent=value.aircraft+' · '+value.route+' · latest OFP loaded; confirm it is the intended flight.';render();
+ }catch(err){$('ofp-status').textContent=controller.signal.aborted?'SimBrief request timed out. Enter OFP values manually.':err.message+' Previous comparison values, if any, are unchanged.';}finally{clearTimeout(timeout);button.disabled=false;aircraft.disabled=false;}
+});
+setRates();render();
+</script>
+</body>
+</html>

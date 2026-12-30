@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d090d">
+<title>A320 Quick Reference — Crown &amp; Rose Airways</title>
+<link rel="stylesheet" href="styles.css">
+<script src="back-to-top.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html">Flight Plan</a>
+        <a href="performance.html">Performance</a>
+        <a href="converters.html">Converters</a>
+        <a href="fuel-monitor.html">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+<main class="frame" id="main" tabindex="-1">
+  <div class="workspace reference-page">
+    <header class="panel reference-heading">
+      <div><p class="eyebrow">FENIX SIMULATIONS · AIRBUS A320-200 CEO</p>
+        <h1>A320 Quick Reference</h1>
+        <p>MSFS simulator reference only · CFM56-5B4 / IAE V2527-A5 SelectOne. Aircraft-specific Fenix EFB, PFD and ECAM indications take precedence over generic reference data. Not for real-world flight.</p>
+      </div>
+      <div class="actions reference-heading-actions">
+        <a class="button" href="index.html#checklist">A320 Checklist</a>
+        <a class="button" href="flight-plan.html">Flight Plan</a>
+        <button type="button" id="reference-print">Print</button>
+      </div>
+    </header>
+    <nav class="reference-nav" aria-label="Jump to A320 reference">
+      <a class="button" href="#v-speeds">V-speeds</a>
+      <a class="button" href="#flaps">Flap schedule</a>
+      <a class="button" href="#power">Power settings</a>
+      <a class="button" href="#engine">Engine limits</a>
+      <a class="button" href="#key-numbers">Key numbers</a>
+    </nav>
+    <div class="reference-grid">
+<section class="reference-card" id="v-speeds" aria-labelledby="v-speeds-title"><h2 id="v-speeds-title">V-speeds</h2><div class="reference-table-wrap"><table class="reference-table"><thead><tr><th scope="col">Speed</th><th scope="col">Value</th><th scope="col">Meaning</th></tr></thead><tbody>
+<tr><th scope="row">V1 / VR / V2</th><td>Fenix EFB takeoff calculation</td><td>Decision / rotation / takeoff safety speeds; enter on MCDU PERF TO.</td></tr>
+<tr><th scope="row">Green Dot (GD)</th><td>Computed · PFD</td><td>Clean manoeuvring reference; approximate best lift-to-drag speed.</td></tr>
+<tr><th scope="row">S speed</th><td>Computed · PFD</td><td>Slat retraction / CONF 1 reference.</td></tr>
+<tr><th scope="row">F speed</th><td>Computed · PFD</td><td>Flap retraction / intermediate configuration reference.</td></tr>
+<tr><th scope="row">VLS</th><td>Computed · PFD</td><td>Lowest selectable speed indication.</td></tr>
+<tr><th scope="row">VAPP</th><td>Computed · MCDU PERF APPR</td><td>Approach speed for landing configuration and actual conditions.</td></tr>
+<tr><th scope="row">VMO / MMO</th><td>350 kt / M 0.82</td><td>Clean operating envelope.</td></tr>
+<tr><th scope="row">VLE / MLE</th><td>280 kt / M 0.67</td><td>Maximum speed with landing gear extended.</td></tr>
+<tr><th scope="row">VLO extension</th><td>250 kt</td><td>Maximum operating speed for gear extension.</td></tr>
+<tr><th scope="row">VLO retraction</th><td>220 kt</td><td>Maximum operating speed for gear retraction.</td></tr>
+<tr><th scope="row">Tyre limit</th><td>195.5 kt GS</td><td>Ground speed, not IAS.</td></tr>
+<tr><th scope="row">VA</th><td>Aircraft-specific AFM</td><td>No universal fixed value.</td></tr>
+</tbody></table></div><p class="reference-note">Fixed limits: EASA A.064, A320 series §10. Calculated speeds depend on the loaded aircraft and conditions; do not use VFE or generic numbers as approach targets.</p></section>
+<section class="reference-card" id="flaps" aria-labelledby="flaps-title"><h2 id="flaps-title">Flap schedule</h2><div class="reference-table-wrap"><table class="reference-table"><thead><tr><th scope="col">Configuration</th><th scope="col">VFE max (IAS)</th><th scope="col">Reference use</th></tr></thead><tbody>
+<tr><th scope="row">0 · CLEAN</th><td>No flap VFE</td><td>Green Dot (computed) as clean manoeuvring reference.</td></tr>
+<tr><th scope="row">1 · SLATS</th><td>230 kt</td><td>Slats 18° / flaps 0°; intermediate approach.</td></tr>
+<tr><th scope="row">1+F</th><td>215 kt</td><td>Slats 18° / flaps 10°; takeoff configuration.</td></tr>
+<tr><th scope="row">2</th><td>200 kt</td><td>Takeoff / approach.</td></tr>
+<tr><th scope="row">3</th><td>185 kt</td><td>Takeoff / approach / landing.</td></tr>
+<tr><th scope="row">FULL</th><td>177 kt</td><td>Landing; flap angle differs by engine installation.</td></tr>
+</tbody></table></div><p class="reference-note">EASA A.064 §10. CONF 1 and CONF 1+F share lever position 1 but have different limits. VFE is a structural maximum, not a target speed; observe the actual PFD VMAX and VFE NEXT.</p></section>
+<section class="reference-card" id="power" aria-labelledby="power-title"><h2 id="power-title">Power settings</h2><div class="reference-table-wrap"><table class="reference-table"><thead><tr><th scope="col">Phase / rating</th><th scope="col">Detent / mode</th><th scope="col">Meaning</th></tr></thead><tbody>
+<tr><th scope="row">Takeoff · reduced thrust</th><td>FLX/MCT</td><td>FLEX rating from Fenix EFB performance calculation; FMA MAN FLX.</td></tr>
+<tr><th scope="row">Takeoff · full thrust</th><td>TOGA</td><td>Takeoff/go-around rating; FMA MAN TOGA.</td></tr>
+<tr><th scope="row">Climb</th><td>CL</td><td>Climb rating / normal two-engine autothrust range.</td></tr>
+<tr><th scope="row">Cruise</th><td>CL · A/THR</td><td>Autothrust adjusts power for the selected or managed target.</td></tr>
+<tr><th scope="row">Descent / approach</th><td>CL · A/THR</td><td>Autothrust commands idle or speed-related thrust as modes require.</td></tr>
+<tr><th scope="row">Maximum continuous</th><td>FLX/MCT</td><td>MCT rating; engine-dependent thrust limit.</td></tr>
+<tr><th scope="row">Go-around</th><td>TOGA</td><td>Go-around rating and associated guidance modes.</td></tr>
+<tr><th scope="row">Ground idle / reverse</th><td>IDLE / REV</td><td>Ground thrust modes; no generic percentage target.</td></tr>
+</tbody></table></div><p class="reference-note">Detent meanings, not an operating procedure. CFM uses N1 as the principal thrust indication; IAE normally uses EPR. FADEC determines ratings from conditions and configuration; fixed N1/EPR targets are intentionally not supplied.</p></section>
+<section class="reference-card" id="engine" aria-labelledby="engine-title"><h2 id="engine-title">Engine limits · CFM / IAE</h2><div class="reference-table-wrap"><table class="reference-table"><thead><tr><th scope="col">Parameter</th><th scope="col">CFM56-5B4</th><th scope="col">IAE V2527-A5</th></tr></thead><tbody>
+<tr><th scope="row">Takeoff EGT</th><td>950 °C¹</td><td>635 °C indicated²</td></tr>
+<tr><th scope="row">Max continuous EGT</th><td>915 °C¹</td><td>610 °C indicated²</td></tr>
+<tr><th scope="row">Start EGT</th><td>725 °C</td><td>635 °C indicated²</td></tr>
+<tr><th scope="row">N1 maximum</th><td>104%</td><td>100%</td></tr>
+<tr><th scope="row">N2 maximum</th><td>105%</td><td>100%</td></tr>
+<tr><th scope="row">Oil temperature · reference³</th><td>140 °C steady takeoff</td><td>155 °C continuous</td></tr>
+<tr><th scope="row">Oil temp · transient³</th><td>155 °C / 15 min</td><td>165 °C / 15 min</td></tr>
+<tr><th scope="row">Oil pressure / starter / warm-up</th><td>Check installed ECAM / manual</td><td>Check installed ECAM / manual</td></tr>
+</tbody></table></div><p class="reference-note">Engine type-certification reference, not a verified Fenix ECAM redline table. ¹ EASA E.003 lists 940/905 °C for certain -5B4/P and /3 derivatives. ² EASA IM.E.069 distinguishes actual and displayed EGT; V2527-A5 takeoff is 645 °C actual / 635 °C indicated. ³ Oil values are measured at the supply/pressure pump outlet and may not match cockpit display limits. No unsupported starter or cockpit oil-pressure limits are given.</p></section>
+<section class="reference-card reference-wide" id="key-numbers" aria-labelledby="key-numbers-title"><h2 id="key-numbers-title">Key numbers</h2><div class="reference-twin"><div class="reference-table-wrap"><table class="reference-table"><thead><tr><th scope="col">Example weight profile · supplied screenshot</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><th scope="row">Max taxi / ramp weight</th><td>77,400 kg · 170,637 lb</td></tr>
+<tr><th scope="row">Max takeoff weight</th><td>77,000 kg · 169,755 lb</td></tr>
+<tr><th scope="row">Max landing weight</th><td>64,500 kg · 142,198 lb</td></tr>
+<tr><th scope="row">Max zero fuel weight</th><td>61,000 kg · 134,481 lb</td></tr>
+</tbody></table></div><div class="reference-table-wrap"><table class="reference-table"><thead><tr><th scope="col">Altitude / crew reference</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><th scope="row">Max altitude · basic A320 type</th><td>39,100 ft pressure altitude</td></tr>
+<tr><th scope="row">Max altitude · modified aircraft</th><td>39,800 ft / 41,000 ft only when eligible</td></tr>
+<tr><th scope="row">Flaps/slats altitude limit*</th><td>20,000 ft</td></tr>
+<tr><th scope="row">Gear extension altitude*</th><td>25,000 ft</td></tr>
+<tr><th scope="row">T/O and landing pressure altitude*</th><td>−1,000 to 9,200 ft</td></tr>
+<tr><th scope="row">Crew*</th><td>Captain + first officer</td></tr>
+</tbody></table></div></div><div class="reference-twin"><div class="reference-table-wrap"><table class="reference-table"><thead><tr><th scope="col">Wind / runway · screenshot only</th><th scope="col">Value</th></tr></thead><tbody>
+<tr><th scope="row">Max wind T/O / landing*</th><td>50 kt incl. gusts</td></tr>
+<tr><th scope="row">Crosswind*</th><td>35 kt incl. gusts</td></tr>
+<tr><th scope="row">Crosswind at RVR below 4,000 ft*</th><td>15 kt</td></tr>
+<tr><th scope="row">Autoland crosswind*</th><td>20 kt</td></tr>
+<tr><th scope="row">Tailwind takeoff*</th><td>15 kt CFM / 10 kt IAE</td></tr>
+<tr><th scope="row">Runway slope*</th><td>±2.0%</td></tr>
+</tbody></table></div><div class="reference-note"><strong>Profile verification</strong><p>Screenshot values are not confirmed for the installed Fenix aircraft. Winds, runway slope and airport altitude limits are configuration-, operation- and runway-dependent. Do not use these for dispatch decisions; check Fenix performance and aircraft documents.</p><p>EASA A.064 lists upper certified weight variants for A320-214/-232/-233 of 78,000 kg MTOW, 66,000 kg MLW and 62,500 kg MZFW; these are not necessarily the selected Fenix airframe’s limits.</p></div></div><p class="reference-note">* Supplied screenshot only; not independently verified for Fenix. Weights converted to the nearest 100 kg from the supplied lb profile; the EFB/SimBrief airframe is authoritative for the sim. Screenshot cites 39,000 ft; EASA basic envelope specifies 39,100 ft pressure altitude.</p></section>
+    </div>
+    <section class="panel reference-sources" aria-labelledby="ref-sources-title">
+      <h2 id="ref-sources-title">Sources &amp; verification</h2>
+      <p>Checked 30 December 2026. Fenix confirms the A320-200 ceo engines and built-in EFB performance tools. EASA type data and Airbus educational material establish reference values, but do not constitute a Fenix-specific aircraft flight manual. Screenshot-only numbers are explicitly marked above.</p>
+      <ul>
+        <li><a href="https://www.fenixsim.com/a320/" target="_blank" rel="noopener noreferrer">Fenix Simulations · A320 Base</a> — modelled engines and EFB.</li>
+        <li><a href="https://www.easa.europa.eu/en/downloads/16507/en" target="_blank" rel="noopener noreferrer">EASA A.064 · A320 series, §§10–13</a> — speeds, weight variants and operating envelope.</li>
+        <li><a href="https://www.easa.europa.eu/sites/default/files/dfu/TCDS%20EASA%20E.003%20issue%2006.pdf" target="_blank" rel="noopener noreferrer">EASA E.003 · CFM56-5B, §IV</a> — temperatures and rotor speed limits.</li>
+        <li><a href="https://www.easa.europa.eu/en/downloads/7687/en" target="_blank" rel="noopener noreferrer">EASA IM.E.069 · V2500-A5, §IV</a> — indicated EGT, oil and rotor speed limits.</li>
+        <li><a href="https://safetyfirst.airbus.com/control-your-speed-during-climb/" target="_blank" rel="noopener noreferrer">Airbus Safety First · Climb speed references</a> and <a href="https://safetyfirst.airbus.com/control-your-speed-during-descent-approach-and-landing/" target="_blank" rel="noopener noreferrer">Descent, approach and landing speeds</a> — Green Dot, F, S, VLS, VAPP and VFE.</li>
+        <li><a href="https://safetyfirst.airbus.com/engine-thrust-management-thrust-setting-at-takeoff/" target="_blank" rel="noopener noreferrer">Airbus Safety First · Thrust management</a> — thrust indications and takeoff rating context.</li>
+        <li><a href="https://safetyfirst.airbus.com/app/themes/mh_newsdesk/pdf/safety_first_23.pdf" target="_blank" rel="noopener noreferrer">Airbus Safety First · Issue 23</a> — TOGA and CL detents.</li>
+      </ul>
+    </section>
+  </div>
+  <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+</main>
+<button class="back-to-top" id="back-to-top" type="button" hidden><span aria-hidden="true">↑</span> Back to top</button>
+<script>document.getElementById('reference-print').addEventListener('click',()=>window.print());</script>
+</body>
+</html>

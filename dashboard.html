@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d090d">
+  <title>Current Flight | Crown &amp; Rose Airways</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="model.js" defer></script>
+  <script src="dashboard-model.js" defer></script>
+  <script src="fuel-model.js" defer></script>
+  <script src="dashboard.js" defer></script>
+  <script src="back-to-top.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html" aria-current="page">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html">Flight Plan</a>
+        <a href="performance.html">Performance</a>
+        <a href="converters.html">Converters</a>
+        <a href="fuel-monitor.html">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <noscript><p>Enable JavaScript to view the current-flight dashboard.</p></noscript>
+    <p class="storage-warning dashboard-storage-warning" id="dashboard-storage-warning" hidden role="status"></p>
+    <div class="workspace dashboard-page">
+      <header class="panel dashboard-heading">
+        <div>
+          <p class="eyebrow">CRA PILOT DESK · CURRENT FLIGHT</p>
+          <h1 id="dashboard-title" tabindex="-1">Operations dashboard</h1>
+          <p id="dashboard-date"></p>
+          <p class="dashboard-storage-status" id="dashboard-storage-status"></p>
+        </div>
+        <a class="button primary" href="index.html#briefing">Open briefing</a>
+      </header>
+
+      <section class="panel dashboard-import" aria-labelledby="dashboard-import-title">
+        <div>
+          <p class="eyebrow">DIRECT SIMBRIEF IMPORT</p>
+          <h2 id="dashboard-import-title">Load the current flight</h2>
+          <p>Displayed for this Dashboard visit only. Nothing from this import is cached locally.</p>
+        </div>
+        <form id="dashboard-simbrief-form">
+          <label class="field">
+            <span>Navigraph Alias or SimBrief Pilot ID</span>
+            <input id="dashboard-simbrief-identity" type="text" maxlength="100" autocomplete="off" spellcheck="false" required>
+          </label>
+          <button class="primary" id="dashboard-simbrief-load" type="submit">Load latest plan</button>
+          <a class="button quiet" href="https://dispatch.simbrief.com/options/new" target="_blank" rel="noopener noreferrer">Open SimBrief <span aria-hidden="true">↗</span></a>
+        </form>
+        <p class="feedback" id="dashboard-simbrief-status" role="status"></p>
+      </section>
+
+      <section class="panel dashboard-flight" aria-labelledby="current-flight-title">
+        <div class="dashboard-flight-head">
+          <div>
+            <p class="eyebrow">CURRENT FLIGHT</p>
+            <h2 id="current-flight-title"><span id="dashboard-flight-number">Flight not loaded</span></h2>
+          </div>
+          <strong id="dashboard-airports">— → —</strong>
+        </div>
+        <dl class="dashboard-flight-grid">
+          <div><dt>Departure</dt><dd id="dashboard-departure">—</dd></div>
+          <div><dt>Arrival</dt><dd id="dashboard-arrival">—</dd></div>
+          <div><dt>Cruise</dt><dd id="dashboard-cruise">—</dd></div>
+          <div class="dashboard-route"><dt>Planned route</dt><dd id="dashboard-route">No route loaded.</dd></div>
+        </dl>
+      </section>
+
+      <section class="dashboard-status-grid" aria-label="Flight readiness">
+        <article class="dashboard-status-card" id="dashboard-ofp-card">
+          <p class="eyebrow">SIMBRIEF / OFP</p><h2 id="dashboard-ofp-status">Not loaded</h2><p id="dashboard-ofp-detail"></p><a href="flight-plan.html">Open Flight Plan</a>
+        </article>
+        <article class="dashboard-status-card" id="dashboard-briefing-card">
+          <p class="eyebrow">BRIEFING</p><h2 id="dashboard-briefing-status">Not generated</h2><p id="dashboard-briefing-detail"></p><a href="index.html#briefing">Open briefing</a>
+        </article>
+        <article class="dashboard-status-card" id="dashboard-checklist-card">
+          <p class="eyebrow">A320 CHECKLIST</p><h2 id="dashboard-checklist-status">0% complete</h2><progress id="dashboard-checklist-progress" value="0" max="1"></progress><p id="dashboard-checklist-detail"></p><a href="index.html#checklist">Open A320 checklist</a> · <a href="e175-checklist.html">Open E175 checklist</a>
+        </article>
+        <article class="dashboard-status-card" id="dashboard-performance-card">
+          <p class="eyebrow">DESCENT</p><h2 id="dashboard-performance-status">Not calculated</h2><p id="dashboard-performance-detail"></p><a href="performance.html">Open Performance</a>
+        </article>
+        <article class="dashboard-status-card" id="dashboard-fuel-card">
+          <p class="eyebrow">FUEL MONITOR</p><h2 id="dashboard-fuel-status">Not loaded</h2><p id="dashboard-fuel-detail"></p><a href="fuel-monitor.html">Open Fuel Monitor</a>
+        </article>
+      </section>
+
+      <section class="panel dashboard-next" aria-labelledby="dashboard-next-title">
+        <div><p class="eyebrow">NEXT ACTION</p><h2 id="dashboard-next-title">Prepare the flight</h2><p id="dashboard-next-detail"></p></div>
+        <a class="button primary" id="dashboard-next-link" href="index.html#briefing">Continue</a>
+      </section>
+
+      <section class="dashboard-quick" aria-labelledby="dashboard-quick-title">
+        <h2 id="dashboard-quick-title">Quick actions</h2>
+        <div>
+          <a class="dashboard-quick-link" href="index.html#briefing"><strong>Before Flight</strong><span>Import and prepare the briefing</span></a>
+          <a class="dashboard-quick-link" href="flight-plan.html"><strong>Flight Plan</strong><span>Review the formatted OFP</span></a>
+          <a class="dashboard-quick-link" href="performance.html"><strong>Performance</strong><span>Calculate the descent profile</span></a>
+          <a class="dashboard-quick-link" href="fuel-monitor.html"><strong>Fuel Monitor</strong><span>Compare actual fuel with plan</span></a>
+          <a class="dashboard-quick-link" href="index.html#checklist"><strong>A320 Checklist</strong><span>Continue Airbus checklist</span></a>
+          <a class="dashboard-quick-link" href="e175-checklist.html"><strong>E175 Checklist</strong><span>Continue Embraer checklist</span></a>
+          <a class="dashboard-quick-link" href="training-flows.html"><strong>Training Flows</strong><span>Review A320 flow diagrams</span></a>
+        </div>
+      </section>
+    </div>
+    <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+  </main>
+  <button class="back-to-top" id="back-to-top" type="button" hidden><span aria-hidden="true">↑</span> Back to top</button>
+</body>
+</html>

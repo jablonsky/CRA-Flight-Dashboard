@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d090d">
+  <title>Performance Tools | Crown &amp; Rose Airways</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="performance-model.js" defer></script>
+  <script src="dashboard-model.js" defer></script>
+  <script src="performance.js" defer></script>
+  <script src="back-to-top.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html">Flight Plan</a>
+        <a href="performance.html" aria-current="page">Performance</a>
+        <a href="converters.html">Converters</a>
+        <a href="fuel-monitor.html">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <div class="workspace">
+      <section class="panel performance-page" aria-labelledby="performance-title">
+        <header class="panel-head">
+          <p class="eyebrow">CRA PILOT TOOL · FENIX A320</p>
+          <h1 id="performance-title" tabindex="-1">Performance tools</h1>
+          <p>Plan a descent and calculate runway wind components for the current flight.</p>
+        </header>
+        <div class="actions performance-heading-actions">
+          <a class="button primary" href="fuel-calculator.html">Quick fuel calculator · A320 / E175</a>
+          <a class="button" href="a320-reference.html" target="_blank" rel="noopener noreferrer">A320 Quick Reference ↗</a>
+          <a class="button e175-reference-shortcut" href="e175-reference.html" target="_blank" rel="noopener noreferrer">E175 Quick Reference ↗</a>
+        </div>
+        <noscript><p>Enable JavaScript to use the descent calculator.</p></noscript>
+
+        <div class="performance-layout">
+          <form id="descent-form" class="calculator-card" autocomplete="off">
+            <div class="calculator-heading">
+              <div><p class="eyebrow">INPUT</p><h2>Plan the descent</h2></div>
+              <button id="three-degree" type="button">Use 3° path</button>
+            </div>
+            <div class="performance-form-grid">
+              <label class="field">
+                <span>Current altitude (ft)</span>
+                <input id="start-altitude" type="number" min="100" max="60000" step="100" value="39000" required>
+              </label>
+              <label class="field">
+                <span>Target altitude (ft)</span>
+                <input id="target-altitude" type="number" min="0" max="59999" step="100" value="11000" required>
+              </label>
+              <label class="field">
+                <span>Average ground speed (kt)</span>
+                <input id="ground-speed" type="number" min="1" max="750" step="1" value="450" required>
+              </label>
+              <label class="field">
+                <span>Calculate using</span>
+                <select id="descent-mode">
+                  <option value="angle">Fixed descent angle</option>
+                  <option value="distance">Available distance</option>
+                  <option value="vertical-speed">Fixed vertical speed</option>
+                </select>
+              </label>
+              <label class="field wide">
+                <span><span id="constraint-label">Descent angle</span> (<span id="constraint-unit">degrees</span>)</span>
+                <input id="descent-constraint" type="number" min="0.1" max="14.9" step="0.1" value="3" required>
+              </label>
+            </div>
+            <div class="actions">
+              <button class="primary" type="submit">Calculate descent</button>
+              <button class="quiet" type="reset">Reset</button>
+            </div>
+            <p class="feedback" id="performance-feedback" role="alert"></p>
+          </form>
+
+          <section class="calculator-card performance-crosschecks" id="performance-crosschecks" aria-labelledby="crosschecks-title" hidden>
+            <p class="eyebrow">IN-DESCENT CROSS-CHECK</p>
+            <h2 id="crosschecks-title">Profile checkpoints</h2>
+            <dl class="crosscheck-metrics">
+              <div><dt>Vertical gradient</dt><dd id="crosscheck-gradient"></dd></div>
+              <div><dt>Distance per minute</dt><dd id="crosscheck-distance-minute"></dd></div>
+              <div><dt>10,000 ft crossing</dt><dd id="crosscheck-ten-thousand"></dd></div>
+            </dl>
+            <div class="crosscheck-table-wrap">
+              <table class="crosscheck-table">
+                <caption>Straight-path monitoring points</caption>
+                <thead><tr><th scope="col">Distance remaining</th><th scope="col">Planned altitude</th><th scope="col">Time to target</th></tr></thead>
+                <tbody>
+                  <tr><td id="checkpoint-distance-75"></td><td id="checkpoint-altitude-75"></td><td id="checkpoint-time-75"></td></tr>
+                  <tr><td id="checkpoint-distance-50"></td><td id="checkpoint-altitude-50"></td><td id="checkpoint-time-50"></td></tr>
+                  <tr><td id="checkpoint-distance-25"></td><td id="checkpoint-altitude-25"></td><td id="checkpoint-time-25"></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="crosscheck-reminders">
+              <li>Allow additional distance for deceleration, restrictions and level segments.</li>
+              <li>Cross-check the STAR and approach altitude constraints.</li>
+              <li>Recalculate if ground speed changes significantly.</li>
+            </ul>
+          </section>
+
+          <section class="calculator-card performance-results" id="performance-results" aria-labelledby="performance-results-title" hidden>
+            <p class="eyebrow">PLANNING RESULT</p>
+            <h2 id="performance-results-title" tabindex="-1">Descent profile</h2>
+            <dl class="performance-metrics">
+              <div><dt>Altitude to lose</dt><dd id="result-altitude"></dd></div>
+              <div><dt>Start descent</dt><dd id="result-distance"></dd></div>
+              <div><dt>Flight-path angle</dt><dd id="result-angle"></dd></div>
+              <div><dt>Average vertical speed</dt><dd id="result-vs"></dd></div>
+              <div><dt>Estimated time</dt><dd id="result-time"></dd></div>
+            </dl>
+            <figure class="performance-chart">
+              <figcaption>Estimated vertical profile <span>Axes independently scaled</span></figcaption>
+              <svg id="descent-profile" viewBox="0 0 720 300" role="img" aria-label="Estimated descent profile"></svg>
+              <p id="profile-summary"></p>
+            </figure>
+            <p class="performance-caution" id="performance-caution" hidden></p>
+            <p class="calculator-note">“Start descent” is the approximate distance before the target point. Ground speed should already include the effect of wind.</p>
+          </section>
+        </div>
+
+        <details class="performance-help descent-help">
+          <summary>How to use the descent calculator</summary>
+          <div>
+            <p><strong>Fixed angle:</strong> use a planned path such as 3° to estimate top-of-descent distance and average vertical speed.</p>
+            <p><strong>Available distance:</strong> enter the miles remaining to see the angle and rate needed to meet the target altitude.</p>
+            <p><strong>Fixed vertical speed:</strong> enter a planned descent rate to estimate time and distance.</p>
+          </div>
+        </details>
+        <p class="performance-disclaimer"><strong>Descent planning aid only.</strong> Results are geometric estimates, not aircraft performance data. They do not model deceleration, level segments, configuration, atmospheric effects or ATC restrictions. Verify the plan against simulator instruments, charts and constraints.</p>
+        <p class="startup-source">Descent-planning concepts: <a href="https://docs.flybywiresim.com/aircraft/common/flypados3/performance/">FlyByWire flyPad Performance documentation</a>. This calculator is an independent CRA implementation.</p>
+
+        <section class="wind-tool" aria-labelledby="wind-title">
+          <header class="wind-tool-heading">
+            <div><p class="eyebrow">RUNWAY WIND</p><h2 id="wind-title">Wind-component calculator</h2></div>
+            <p>SimBrief METAR winds and OurAirports runway headings use true north.</p>
+          </header>
+
+          <form class="wind-simbrief-form" id="wind-simbrief-form">
+            <div class="wind-simbrief-import">
+              <label class="field">
+                <span>Navigraph Alias or SimBrief Pilot ID</span>
+                <input id="wind-simbrief-identity" type="text" maxlength="100" autocomplete="off" spellcheck="false" required>
+              </label>
+              <button class="primary" id="wind-load-simbrief" type="submit">Load latest plan</button>
+              <a class="button quiet" href="https://dispatch.simbrief.com/options/new" target="_blank" rel="noopener noreferrer">Open SimBrief <span aria-hidden="true">↗</span></a>
+            </div>
+            <nav class="wind-quick-links" aria-label="Related flight tools">
+              <a class="button quiet" href="dashboard.html">Dashboard</a>
+              <a class="button quiet" href="index.html#briefing">Before Flight</a>
+              <a class="button quiet" href="startup.html">Cold &amp; Dark</a>
+              <a class="button wind-flight-plan-link" href="flight-plan.html">Flight Plan</a>
+              <a class="button quiet" href="fuel-monitor.html">Fuel Monitor</a>
+              <a class="button quiet" href="training-flows.html">Training Flows</a>
+              <a class="button quiet" href="index.html#checklist">Checklist</a>
+            </nav>
+          </form>
+
+          <h3 class="wind-stage-title"><span>Departure</span><strong id="wind-departure-airport" aria-live="polite">----</strong><em>Takeoff runway components</em></h3>
+          <div class="wind-data-tools" aria-label="Flight plan and weather data">
+            <section class="wind-data-card" aria-labelledby="wind-plan-data-title">
+              <div>
+                <p class="eyebrow">FLIGHT-PLAN DATA</p>
+                <h3 id="wind-plan-data-title">Takeoff runway</h3>
+                <p>Load the planned departure runway from SimBrief, with the saved flight plan as a fallback.</p>
+              </div>
+              <div class="wind-data-actions">
+                <button class="quiet" type="button" id="wind-import-runway">Import takeoff runway</button>
+                <button class="quiet" type="button" id="wind-refresh-runway-data">Refresh runway data</button>
+              </div>
+              <p class="wind-data-source" id="wind-plan-source" aria-live="polite"></p>
+              <dl class="runway-data" id="wind-runway-data" hidden>
+                <div><dt>True heading</dt><dd id="wind-runway-data-heading">—</dd></div>
+                <div><dt>Dimensions</dt><dd id="wind-runway-data-dimensions">—</dd></div>
+                <div><dt>Surface</dt><dd id="wind-runway-data-surface">—</dd></div>
+                <div><dt>Lighting</dt><dd id="wind-runway-data-lighting">—</dd></div>
+                <div><dt>Threshold elevation</dt><dd id="wind-runway-data-elevation">—</dd></div>
+                <div><dt>Displaced threshold</dt><dd id="wind-runway-data-displaced">—</dd></div>
+              </dl>
+              <p class="runway-data-status" id="wind-runway-data-status" aria-live="polite"></p>
+            </section>
+            <section class="wind-data-card" aria-labelledby="wind-weather-data-title">
+              <div>
+                <p class="eyebrow">WEATHER DATA</p>
+                <h3 id="wind-weather-data-title">Departure METAR</h3>
+                <p>Load the departure wind reported in the latest generated SimBrief OFP.</p>
+              </div>
+              <button class="quiet" type="button" id="wind-refresh-weather">Refresh SimBrief METAR</button>
+              <p class="wind-data-source" id="wind-weather-source" aria-live="polite"></p>
+            </section>
+          </div>
+          <p class="feedback wind-data-feedback" id="wind-feedback" role="alert"></p>
+
+          <div class="wind-layout">
+            <form id="wind-form" class="calculator-card" autocomplete="off">
+              <div class="calculator-heading">
+                <div><p class="eyebrow">INPUT</p><h2>Runway and wind</h2></div>
+              </div>
+              <div class="performance-form-grid">
+                <label class="field">
+                  <span>Runway designator (optional)</span>
+                  <input id="wind-runway" type="text" value="27R" maxlength="3" inputmode="text" spellcheck="false" aria-describedby="runway-designator-help">
+                </label>
+                <label class="field">
+                  <span>Runway true heading (°)</span>
+                  <input id="wind-runway-heading" type="number" min="0.1" max="360" step="0.1" value="270" required>
+                </label>
+                <label class="field">
+                  <span>Wind direction (° from)</span>
+                  <input id="wind-direction" type="number" min="0" max="360" step="1" value="240" required>
+                </label>
+                <label class="field">
+                  <span>Sustained wind (kt)</span>
+                  <input id="wind-speed" type="number" min="0" max="250" step="1" value="12" required>
+                </label>
+                <label class="field wide">
+                  <span>Gust (kt, optional)</span>
+                  <input id="wind-gust" type="number" min="0" max="250" step="1" value="20">
+                </label>
+              </div>
+              <p class="calculator-note" id="runway-designator-help">Entering a runway such as 27R sets an approximate 270° heading; edit the exact heading when chart data is available.</p>
+              <p class="calculator-note wind-live-note">Components update automatically as you edit the values.</p>
+              <div class="actions">
+                <button class="quiet" type="reset">Reset</button>
+              </div>
+            </form>
+
+            <section class="calculator-card wind-results" id="wind-results" aria-labelledby="wind-results-title">
+              <p class="eyebrow">COMPONENTS</p>
+              <h2 id="wind-results-title" tabindex="-1">Runway 27R wind</h2>
+              <dl class="wind-metrics">
+                <div><dt>Sustained along runway</dt><dd id="wind-headwind">—</dd></div>
+                <div><dt>Sustained crosswind</dt><dd id="wind-crosswind">—</dd></div>
+                <div><dt>Gust along runway</dt><dd id="wind-gust-headwind">—</dd></div>
+                <div><dt>Gust crosswind</dt><dd id="wind-gust-crosswind">—</dd></div>
+                <div><dt>Relative wind angle</dt><dd id="wind-angle">—</dd></div>
+              </dl>
+              <p class="wind-component-summary" id="wind-summary"></p>
+            </section>
+          </div>
+
+          <section class="landing-wind-section" aria-labelledby="landing-wind-section-title">
+            <h3 class="wind-stage-title" id="landing-wind-section-title"><span>Arrival</span><strong id="wind-arrival-airport" aria-live="polite">----</strong><em>Landing runway components</em></h3>
+            <div class="wind-data-tools" aria-label="Arrival flight plan and weather data">
+              <section class="wind-data-card" aria-labelledby="landing-plan-data-title">
+                <div>
+                  <p class="eyebrow">FLIGHT-PLAN DATA</p>
+                  <h3 id="landing-plan-data-title">Landing runway</h3>
+                  <p>Load the planned destination runway from SimBrief, with the saved flight plan as a fallback.</p>
+                </div>
+                <div class="wind-data-actions">
+                  <button class="quiet" type="button" id="landing-import-runway">Import landing runway</button>
+                  <button class="quiet" type="button" id="landing-refresh-runway-data">Refresh runway data</button>
+                </div>
+                <p class="wind-data-source" id="landing-plan-source" aria-live="polite"></p>
+                <dl class="runway-data" id="landing-runway-data" hidden>
+                  <div><dt>True heading</dt><dd id="landing-runway-data-heading">—</dd></div>
+                  <div><dt>Dimensions</dt><dd id="landing-runway-data-dimensions">—</dd></div>
+                  <div><dt>Surface</dt><dd id="landing-runway-data-surface">—</dd></div>
+                  <div><dt>Lighting</dt><dd id="landing-runway-data-lighting">—</dd></div>
+                  <div><dt>Threshold elevation</dt><dd id="landing-runway-data-elevation">—</dd></div>
+                  <div><dt>Displaced threshold</dt><dd id="landing-runway-data-displaced">—</dd></div>
+                </dl>
+                <p class="runway-data-status" id="landing-runway-data-status" aria-live="polite"></p>
+              </section>
+              <section class="wind-data-card" aria-labelledby="landing-weather-data-title">
+                <div>
+                  <p class="eyebrow">WEATHER DATA</p>
+                  <h3 id="landing-weather-data-title">Arrival METAR</h3>
+                  <p>Load the destination wind reported in the latest generated SimBrief OFP.</p>
+                </div>
+                <button class="quiet" type="button" id="landing-refresh-weather">Refresh arrival METAR</button>
+                <p class="wind-data-source" id="landing-weather-source" aria-live="polite"></p>
+              </section>
+            </div>
+
+            <div class="wind-layout">
+              <form id="landing-wind-form" class="calculator-card" autocomplete="off">
+                <div class="calculator-heading">
+                  <div><p class="eyebrow">ARRIVAL INPUT</p><h2>Landing runway and wind</h2></div>
+                </div>
+                <div class="performance-form-grid">
+                  <label class="field">
+                    <span>Runway designator (optional)</span>
+                    <input id="landing-wind-runway" type="text" value="27R" maxlength="3" inputmode="text" spellcheck="false" aria-describedby="landing-runway-designator-help">
+                  </label>
+                  <label class="field">
+                    <span>Runway true heading (°)</span>
+                    <input id="landing-wind-runway-heading" type="number" min="0.1" max="360" step="0.1" value="270" required>
+                  </label>
+                  <label class="field">
+                    <span>Wind direction (° from)</span>
+                    <input id="landing-wind-direction" type="number" min="0" max="360" step="1" value="240" required>
+                  </label>
+                  <label class="field">
+                    <span>Sustained wind (kt)</span>
+                    <input id="landing-wind-speed" type="number" min="0" max="250" step="1" value="12" required>
+                  </label>
+                  <label class="field wide">
+                    <span>Gust (kt, optional)</span>
+                    <input id="landing-wind-gust" type="number" min="0" max="250" step="1" value="20">
+                  </label>
+                </div>
+                <p class="calculator-note" id="landing-runway-designator-help">The runway designator supplies an approximate heading; replace it with the exact charted magnetic heading when available.</p>
+                <p class="calculator-note wind-live-note">Components update automatically as you edit the values.</p>
+                <div class="actions">
+                  <button class="quiet" type="reset">Reset</button>
+                </div>
+              </form>
+
+              <section class="calculator-card wind-results" id="landing-wind-results" aria-labelledby="landing-wind-results-title">
+                <p class="eyebrow">LANDING COMPONENTS</p>
+                <h2 id="landing-wind-results-title" tabindex="-1">Runway 27R wind</h2>
+                <dl class="wind-metrics">
+                  <div><dt>Sustained along runway</dt><dd id="landing-wind-headwind">—</dd></div>
+                  <div><dt>Sustained crosswind</dt><dd id="landing-wind-crosswind">—</dd></div>
+                  <div><dt>Gust along runway</dt><dd id="landing-wind-gust-headwind">—</dd></div>
+                  <div><dt>Gust crosswind</dt><dd id="landing-wind-gust-crosswind">—</dd></div>
+                  <div><dt>Relative wind angle</dt><dd id="landing-wind-angle">—</dd></div>
+                </dl>
+                <p class="wind-component-summary" id="landing-wind-summary"></p>
+              </section>
+            </div>
+          </section>
+          <details class="performance-help wind-help">
+            <summary>How to use the runway wind calculator</summary>
+            <div>
+              <p><strong>1. Runway:</strong> import the planned takeoff and landing runways or enter them manually. Confirm exact magnetic headings against the airport charts.</p>
+              <p><strong>2. Weather:</strong> refresh the departure and arrival METARs or enter simulator/ATIS winds manually. SimBrief supplies weather snapshots stored with the latest generated OFP.</p>
+              <p><strong>3. Components:</strong> calculate departure and landing headwind or tailwind and crosswind independently. Variable wind requires a manually selected direction.</p>
+            </div>
+          </details>
+          <p class="performance-disclaimer"><strong>Runway-wind planning aid only.</strong> Components are trigonometric estimates. OurAirports is community-maintained public-domain data and is not an official aeronautical publication. Verify headings, dimensions, active runways, weather and limits against current simulator charts and aircraft documentation.</p>
+        </section>
+      </section>
+    </div>
+    <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+  </main>
+  <button class="back-to-top" id="back-to-top" type="button" hidden>
+    <span aria-hidden="true">↑</span> Back to top
+  </button>
+</body>
+</html>

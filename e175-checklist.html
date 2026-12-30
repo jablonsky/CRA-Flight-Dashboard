@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d090d">
+<title>E175 Normal Checklist — Crown &amp; Rose Airways</title>
+<link rel="stylesheet" href="styles.css">
+<script src="back-to-top.js" defer></script>
+<style>
+/* E175-only heading and print rules */
+.e175-notice { color:var(--muted); font-size:.875rem; margin:.6rem 0 0; }
+@media print {
+ .e175-page .panel-head { display:block !important; }
+ .e175-page .checklist-layout{display:block}
+ .e175-page .checklist-sidebar,.e175-page .list-controls,.e175-page .phase-reset,.e175-page .after-takeoff-tools,.e175-page .checklist-heading-actions{display:none!important}
+ .e175-page .phase{background:white;color:black;border:1px solid #aaa;break-inside:avoid}
+ .e175-page .phase-summary,.e175-page .phase-name,.e175-page .item-challenge,.e175-page .item-response,.e175-page .phase-count,.e175-page .eyebrow,.e175-page h1,.e175-page .panel-head p{color:#111!important}
+ .e175-page .phase-number,.e175-page .phase-badge{background:white;color:#111;border:1px solid #ddd}
+}
+</style>
+</head>
+<body class="aircraft-e175">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html">Flight Plan</a>
+        <a href="performance.html">Performance</a>
+        <a href="converters.html">Converters</a>
+        <a href="fuel-monitor.html">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html" aria-current="page">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+<main class="frame" id="main" tabindex="-1">
+  <noscript><p>Enable JavaScript to use this interactive checklist.</p></noscript>
+  <div class="workspace e175-page">
+    <section class="panel" id="e175-checklist-panel" aria-labelledby="checklist-title">
+      <header class="panel-head">
+        <p class="eyebrow">IN FLIGHT · FSS E-JETS · EMBRAER E175</p>
+        <h1 id="checklist-title" tabindex="-1">Normal checklist</h1>
+        <p>Cold and dark to aircraft securing. Confirm each challenge and response in the simulator before ticking it off. Reset all clears this E175 flight only.</p>
+        <div class="actions checklist-heading-actions">
+          <a class="button emergency-shortcut" href="e175-emergency.html" target="_blank" rel="noopener noreferrer">Emergency procedures ↗</a>
+          <a class="button primary" href="e175-reference.html" target="_blank" rel="noopener noreferrer">E175 Quick Reference ↗</a>
+          <a class="button" href="flight-plan.html" target="_blank" rel="noopener noreferrer">Flight Plan ↗</a>
+          <a class="button" href="fuel-monitor.html?aircraft=E175">Open E175 Fuel Monitor</a>
+          <a class="button" href="fuel-calculator.html?aircraft=E175">Quick fuel cross-check</a>
+        </div>
+        <p class="e175-notice">MSFS simulator only — transcribed from your supplied E175 cockpit cards/PDF; not an approved real-world aircraft checklist.</p>
+      </header>
+      <div class="checklist-layout">
+        <aside class="panel checklist-sidebar" aria-label="Checklist overview">
+          <h2>Flight progress</h2>
+          <div class="progress-card">
+            <div><span id="total-label">0 / 72 checks</span><strong id="percent">0%</strong></div>
+            <progress id="progress" max="72" value="0" aria-label="Checklist completion"></progress>
+            <p id="status" class="storage-warning" role="status"></p>
+          </div>
+          <nav class="checklist-phase-nav" id="phase-nav" aria-label="Jump to phase"></nav>
+        </aside>
+        <section class="checklist-main" aria-label="E175 checklist phases">
+          <div class="list-controls">
+            <button type="button" class="primary reset-all" id="reset">Reset all · New flight</button>
+            <button type="button" id="next">Next incomplete</button>
+            <button type="button" id="expand">Expand all</button>
+            <button type="button" id="collapse">Collapse all</button>
+            <button type="button" id="print">Print</button>
+          </div>
+          <div id="phases"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+  <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+</main>
+<button class="back-to-top" id="back-to-top" type="button" hidden><span aria-hidden="true">↑</span> Back to top</button>
+<script>
+const data = {"SAFETY & POWER ON": [["Maintenance Status", "Checked"], ["GPU", "OUT"], ["Batt 1 & 2", "OFF"], ["Fuel DC Pump", "ON"], ["Fuel AC Pumps 1 & 2", "ON"], ["Windshield Wipers", "OFF"], ["HYD SYS 1 & 2 Pumps", "ON"], ["Landing Gear Lever", "Down"], ["Powerplant Start/Stop 1&2", "Stop"], ["Speed Brake Lever", "Down"], ["Thrust Lever", "Idle"], ["Batt 1 & 2", "On"], ["Avionics", "On"], ["APU Gen", "On"], ["Electrical Power / Aircond", "Establish"]], "BEFORE START": [["Fuel Quantity", "Verify"], ["Altimeter", "Set"], ["Passenger Signs", "ON"], ["Departure Review", "Complete"], ["Door and Windows", "Closed"], ["Red Beacon", "ON"], ["Parking Brake", "Set or OFF"]], "ENGINE START UP": [["AC Power", "Auto"], ["TRU 1&2", "Auto"], ["AC Fuel Pumps 1&2", "ON"], ["Nav Lights", "ON"], ["APU", "Start"], ["Bleed Air", "APU"], ["Displays On", "Verify"], ["Engine 1 & 2 Ignition", "Auto"], ["Engine 2", "Start (5 seconds)"], ["Engine 1", "Start (5 Seconds)"], ["APU", "OFF"], ["Bleed Air", "Both"], ["Aircondition Packs", "ON"]], "AFTER START": [["Flight Controls", "Verify"], ["Pitch & Trim", "Verify"], ["Takeoff Data", "Verify"], ["EICAS", "Checked"], ["Shoulder Harness", "Verify"], ["Flaps", "Verify"]], "BEFORE TAKEOFF": [["T/O Min Fuel Quantity", "Verify/Req"], ["Transponder", "TA/ALL"], ["T/O Config", "Set"], ["Autobrake", "RTO"], ["Speedbrake", "Armed"]], "AFTER TAKEOFF": [["Landing Gear", "UP"], ["Flaps", "UP"]], "DESCENT": [["FSTN Belt", "ON"], ["Altimeters", "Set"], ["EICAS", "Checked"]], "LANDING": [["Flight Attendants", "Notified"], ["EICAS", "Checked"], ["Landing Gear", "3 Green"], ["Flaps", "Verify"], ["Passenger Signs", "ON"], ["Autobrake", "Verify"]], "AFTER LANDING": [["Transponder", "As Req."], ["Flaps", "UP"], ["APU", "As Req."]], "PARKING": [["Parking Brake", "Set"], ["Thrust Levers", "Idle"], ["Start/STOP 1 & 2", "STOP"], ["Passenger Signs", "OFF"], ["Red Beacon", "OFF"], ["Hydraulics", "Set"]], "SECURING": [["Chocks", "Set"], ["External Lights", "OFF"], ["GPU", "OFF"], ["APU", "OFF"], ["Avionics", "OFF"], ["Batt 1 & 2", "OFF"]]};
+const KEY='cra.e175.normal-checklist.v1';
+const $=id=>document.getElementById(id);
+const state=new Set(); 
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(saved))saved.forEach(id=>{if(typeof id==='string')state.add(id)});}catch(e){$('status').textContent='Saved progress unavailable. Checks will work for this session.';}
+const phaseRecords=[];
+Object.entries(data).forEach(([title,items],p)=>{
+ const section=document.createElement('details');section.className='phase';section.id='phase-'+p;
+ const summary=document.createElement('summary');summary.className='phase-summary';
+ const number=document.createElement('span');number.className='phase-number';number.textContent=String(p+1).padStart(2,'0');number.setAttribute('aria-hidden','true');
+ const label=document.createElement('span');label.className='phase-name';label.textContent=title.toLowerCase().replace(/^./,c=>c.toUpperCase());
+ const badge=document.createElement('span');badge.className='phase-badge';badge.textContent='✓ Complete';badge.hidden=true;
+ const count=document.createElement('span');count.className='phase-count';summary.append(number,label,badge,count);section.append(summary);
+ const body=document.createElement('div');body.className='phase-body';
+ const list=document.createElement('ul');list.className='items';const checks=[];
+ items.forEach(([challenge,response],i)=>{
+  const id=p+'-'+i;const li=document.createElement('li');const row=document.createElement('label');row.className='item';
+  const check=document.createElement('input');check.type='checkbox';check.dataset.id=id;check.checked=state.has(id);
+  const content=document.createElement('span');content.className='item-content';
+  const line=document.createElement('span');line.className='item-main';
+  const c=document.createElement('span');c.className='item-challenge';c.textContent=challenge;
+  const r=document.createElement('span');r.className='item-response';r.textContent=response;
+  line.append(c,r);content.append(line);row.append(check,content);li.append(row);list.append(li);checks.push(check);
+  check.addEventListener('change',()=>{check.checked?state.add(id):state.delete(id);save();refresh();if(check.checked&&title!=='AFTER TAKEOFF'&&checks.every(c=>c.checked))advancePhase(p);});
+ });
+ body.append(list);
+ if(title==='AFTER TAKEOFF'){
+  const shortcuts=document.createElement('div');shortcuts.className='after-takeoff-tools';
+  const label=document.createElement('span');label.className='after-takeoff-label';label.textContent='Continue flight (opens in new tabs)';shortcuts.append(label);
+  for(const [href,text] of [['flight-plan.html','Flight Plan'],['fuel-monitor.html?aircraft=E175','Fuel Monitor']]){
+   const link=document.createElement('a');link.className='button';link.href=href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=text+' ↗';shortcuts.append(link);
+  }
+  body.append(shortcuts);
+ }
+ const reset=document.createElement('button');reset.className='phase-reset';reset.type='button';reset.textContent='Reset section';reset.setAttribute('aria-label','Reset '+title+' section');
+ reset.addEventListener('click',()=>{checks.forEach(c=>{c.checked=false;state.delete(c.dataset.id)});save();refresh();summary.focus()});
+ body.append(reset);section.append(body);
+ $('phases').append(section);
+ const jump=document.createElement('a');jump.href='#'+section.id;const jtitle=document.createElement('span');jtitle.textContent=title;const jcount=document.createElement('small');jump.append(jtitle,jcount);jump.addEventListener('click',()=>{section.open=true});$('phase-nav').append(jump);
+ phaseRecords.push({section,count,checks,jump,jcount,badge,reset});
+});
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...state]));}catch(e){$('status').textContent='Browser storage is unavailable. Progress will not persist after closing this page.';}}
+function refresh(){let done=0,total=0;phaseRecords.forEach(({section,count,checks,jump,jcount,badge,reset})=>{const n=checks.filter(c=>c.checked).length;done+=n;total+=checks.length;count.textContent=jcount.textContent=n+'/'+checks.length;section.classList.toggle('complete',n===checks.length);badge.hidden=n!==checks.length;reset.disabled=n===0;count.setAttribute('aria-label',n+' of '+checks.length+' checks');jump.classList.toggle('done',n===checks.length)});$('progress').max=total;$('progress').value=done;$('total-label').textContent=done+' / '+total+' checks';$('percent').textContent=Math.round(done/total*100)+'%';$('next').disabled=done===total;$('next').textContent=done===total?'Checklist complete':'Next incomplete';}
+function advancePhase(index){
+ const current=phaseRecords[index];
+ current.section.open=false;
+ const ordered=[...phaseRecords.slice(index+1),...phaseRecords.slice(0,index)];
+ const next=ordered.find(p=>p.checks.some(c=>!c.checked));
+ const target=next?next.section.querySelector('summary'):$('total-label');
+ if(next)next.section.open=true;else target.tabIndex=-1;
+ target.focus({preventScroll:true});
+ target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:next?'start':'center'});
+}
+function firstIncomplete(){return phaseRecords.find(p=>p.checks.some(c=>!c.checked))}
+function goNext(){const p=firstIncomplete();if(!p)return;p.section.open=true;p.section.scrollIntoView({behavior:'smooth',block:'start'});p.checks.find(c=>!c.checked).focus({preventScroll:true});}
+$('next').onclick=goNext;$('expand').onclick=()=>phaseRecords.forEach(p=>p.section.open=true);$('collapse').onclick=()=>phaseRecords.forEach(p=>p.section.open=false);
+$('reset').onclick=()=>{state.clear();phaseRecords.forEach(p=>{p.checks.forEach(c=>c.checked=false);p.section.open=false});phaseRecords[0].section.open=true;save();refresh();$('reset').focus();};
+let printOpen=[];window.addEventListener('beforeprint',()=>{printOpen=phaseRecords.map(p=>p.section.open);phaseRecords.forEach(p=>p.section.open=true)});window.addEventListener('afterprint',()=>phaseRecords.forEach((p,i)=>p.section.open=printOpen[i]??true));$('print').onclick=()=>window.print();
+(firstIncomplete()||phaseRecords[0]).section.open=true;refresh();
+// Land at the checklist panel on normal visits, like the A320 #checklist route.
+if(!location.hash && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward'){
+ requestAnimationFrame(()=>$('e175-checklist-panel').scrollIntoView({block:'start',behavior:'instant'}));
+}
+</script>
+</body>
+</html>

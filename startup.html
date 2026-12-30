@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d090d">
+  <title>Cold &amp; Dark Start | Crown &amp; Rose Airways</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="startup.js" defer></script>
+  <script src="back-to-top.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html" aria-current="page">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html">Flight Plan</a>
+        <a href="performance.html">Performance</a>
+        <a href="converters.html">Converters</a>
+        <a href="fuel-monitor.html">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <div class="workspace">
+      <section class="panel" aria-labelledby="startup-title">
+        <header class="panel-head">
+          <p class="eyebrow">FENIX A320 · MSFS SIMULATOR ONLY</p>
+          <h1 id="startup-title" tabindex="-1">Cold &amp; Dark Start</h1>
+          <p>A gate-to-after-start practice flow. CM1 and CM2 are the two crew roles in the source diagrams; if flying solo, work through both. Not for real-world flight.</p>
+        </header>
+        <noscript><p>You can read and tick the steps without JavaScript, but progress won’t be tracked or saved.</p></noscript>
+        <form id="startup-flow" autocomplete="off">
+          <div class="startup-controls" id="startup-controls" hidden>
+            <p id="startup-progress" role="status"></p>
+            <button type="reset">Reset startup flow</button>
+          </div>
+          <details class="phase" open>
+            <summary class="phase-summary"><span class="phase-name">Power-up</span><span class="phase-count"></span></summary>
+            <p class="startup-source">Fenix simulator guide</p>
+            <ol class="items startup-steps">
+              <li><label class="item"><input type="checkbox" name="power-up-1"><span><strong>Simulator / EFB</strong>Start at a stand in the Cold &amp; Dark state. Keep the aircraft stationary and connect the ground power unit in Ground Services if needed.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="power-up-2"><span><strong>Overhead · electrical</strong>Switch on BAT 1 and BAT 2. When EXT PWR shows AVAIL, select it and verify the cockpit displays power up.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="power-up-3"><span><strong>Overhead · ADIRS</strong>Set all three selectors to NAV and leave the aircraft stationary while the inertial systems align.</span></label></li>
+            </ol>
+          </details>
+          <details class="phase">
+            <summary class="phase-summary"><span class="phase-name">Cockpit setup</span><span class="phase-count"></span></summary>
+            <p class="startup-source">Fenix simulator guide</p>
+            <ol class="items startup-steps">
+              <li><label class="item"><input type="checkbox" name="cockpit-setup-1"><span><strong>EFB / ECAM</strong>Load or enter your flight data and cross-check the simulated fuel and payload. Verify the system status before continuing.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="cockpit-setup-2"><span><strong>MCDU</strong>Review the route and departure in F-PLN. Complete INIT and takeoff PERF using your simulator loadsheet and performance data.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="cockpit-setup-3"><span><strong>Overhead · fuel / APU</strong>When refuelling is complete, set the required fuel pumps. Select APU MASTER, then APU START. Wait for APU AVAIL before selecting APU BLEED.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="cockpit-setup-4"><span><strong>Overhead · electrical / EFB</strong>Once the APU has taken over the electrical supply, deselect external power and disconnect the GPU before pushback.</span></label></li>
+            </ol>
+          </details>
+          <details class="phase">
+            <summary class="phase-summary"><span class="phase-name">Before start</span><span class="phase-count"></span></summary>
+            <p class="startup-source">Flow patterns PDF, p. 1 · crew roles retained; order adapted for this walkthrough</p>
+            <ol class="items startup-steps">
+              <li><label class="item"><input type="checkbox" name="before-start-1"><span><strong>Windows / ECAM · CM1 + CM2</strong>Confirm both windows are closed and verify doors closed and slides armed.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="before-start-2"><span><strong>Pedestal · CM2</strong>Set the transponder for the simulated operation and enter the assigned squawk if using ATC.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="before-start-3"><span><strong>Pedestal · CM1</strong>Confirm the thrust levers are at idle and the parking brake is set before pushback.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="before-start-4"><span><strong>Overhead · CM1</strong>Switch on the beacon before pushback or engine start.</span></label></li>
+            </ol>
+          </details>
+          <details class="phase">
+            <summary class="phase-summary"><span class="phase-name">Engine start</span><span class="phase-count"></span></summary>
+            <p class="startup-source">Fenix simulator guide · normal two-engine APU start; engine 2 first for this walkthrough</p>
+            <ol class="items startup-steps">
+              <li><label class="item"><input type="checkbox" name="engine-start-1"><span><strong>Simulated ATC / ground crew</strong>Obtain pushback and start clearance if using ATC. Follow the simulator ground crew or pushback tool and wait until it is clear to start.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="engine-start-2"><span><strong>Pedestal · engine panel</strong>With APU bleed available, select IGN/START on the engine mode selector.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="engine-start-3"><span><strong>Pedestal / upper ECAM</strong>Set ENG 2 MASTER on. Monitor the start on ECAM and wait for Engine 2 to stabilise at idle.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="engine-start-4"><span><strong>Pedestal / upper ECAM</strong>Set ENG 1 MASTER on. Monitor the start on ECAM and confirm both engines are stable at idle before continuing.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="engine-start-5"><span><strong>Pedestal / ground crew</strong>At the end of pushback, set the parking brake as directed and confirm the tug and equipment are clear.</span></label></li>
+            </ol>
+          </details>
+          <details class="phase">
+            <summary class="phase-summary"><span class="phase-name">After start</span><span class="phase-count"></span></summary>
+            <p class="startup-source">Flow patterns PDF, p. 2 · crew roles retained</p>
+            <ol class="items startup-steps">
+              <li><label class="item"><input type="checkbox" name="after-start-1"><span><strong>Pedestal · CM1</strong>Return the engine mode selector to NORM.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="after-start-2"><span><strong>Overhead · CM1</strong>Turn APU BLEED off, set anti-ice as required for the simulated conditions, then turn APU MASTER off when no longer needed.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="after-start-3"><span><strong>ECAM · CM1 + CM2</strong>Check ECAM status and verify the nosewheel steering disconnect memo has cleared after the tug is disconnected.</span></label></li>
+              <li><label class="item"><input type="checkbox" name="after-start-4"><span><strong>Pedestal · CM2</strong>Arm the ground spoilers, confirm rudder trim is zero, and set flaps and pitch trim to the planned takeoff values.</span></label></li>
+            </ol>
+          </details>
+        </form>
+        <p class="startup-source">Sources: <cite>A320 Procedure Flow Patterns</cite>, Blackbox711 (Before Start and After Start diagrams), and <a href="https://flightsimacademy.co.uk/fenix-a320-cold-and-dark-startup.html">Flight Sim Academy’s Fenix A320 simulator guide</a> (power-up, cockpit setup and engine start). This is not an official Airbus or Fenix procedure.</p>
+        <div class="actions"><a class="button primary" href="index.html#checklist">Open the In Flight checklist</a></div>
+      </section>
+    </div>
+    <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+  </main>
+  <button class="back-to-top" id="back-to-top" type="button" hidden>
+    <span aria-hidden="true">↑</span> Back to top
+  </button>
+</body>
+</html>

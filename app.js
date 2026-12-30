@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  const { phases, groups, items, storageKey, normalise, clearPhase, nextIncompletePhase, briefingText, simbriefUrl, readSimbriefPlan, reportIds, reportIssue, weatherUpdates } = window.CraModel;
+  const { phases, groups, briefingSections, items, storageKey, normalise, clearPhase, nextIncompletePhase, briefingText, simbriefUrl, readSimbriefPlan, reportIds, reportIssue, weatherUpdates } = window.CraModel;
+  const dashboardKeys = window.CraDashboardModel.keys;
   const byId = id => document.getElementById(id);
   const make = (tag, className, content) => {
     const node = document.createElement(tag);
@@ -11,7 +12,7 @@
   };
   let activeView;
   function showView(focusHeading = false) {
-    const view = window.location.hash === '#checklist' ? 'checklist' : 'briefing';
+    const view = /^#checklist(?:-phase-|$)/.test(window.location.hash) ? 'checklist' : 'briefing';
     if (view === activeView) return;
     activeView = view;
     const inFlight = view === 'checklist';
@@ -22,7 +23,11 @@
     document.title = (inFlight ? 'In Flight — Checklist' : 'Before Flight — Briefing') + ' | Crown & Rose Airways';
     if (focusHeading) {
       byId(inFlight ? 'checklist-title' : 'page-title').focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      if (inFlight && window.location.hash === '#checklist') {
+        byId('checklist').scrollIntoView({ block: 'start', behavior: 'instant' });
+      } else {
+        window.scrollTo(0, 0);
+      }
     }
   }
 
@@ -52,8 +57,19 @@
   let activeText = '';
 
   function save() {
-    try { window.localStorage.setItem(storageKey, JSON.stringify(state)); warning.hidden = true; }
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(state));
+      warning.hidden = true;
+    }
     catch { storageUnavailable(); }
+  }
+
+  function saveDashboardStatus(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch { /* optional dashboard status */ }
+  }
+
+  function clearDashboardStatus(key) {
+    try { window.localStorage.removeItem(key); } catch { /* optional dashboard status */ }
   }
 
   function ask(title, message, callback) {
@@ -71,6 +87,7 @@
 
   phases.forEach((phase, index) => {
     const section = make('details', 'phase');
+    section.id = 'checklist-phase-' + phase.id;
     section.open = index < 2;
     const heading = make('summary', 'phase-summary');
     const number = make('span', 'phase-number', String(index + 1).padStart(2, '0'));
@@ -83,7 +100,7 @@
     badge.hidden = true;
     heading.append(number, make('span', 'phase-name', phase.name), badge, count);
     const list = make('ul', 'items');
-    phase.items.forEach(({ id, label }) => {
+    phase.items.forEach(({ id, challenge, response, detail }) => {
       const li = make('li');
       const row = make('label', 'item');
       const control = make('input');
@@ -94,11 +111,16 @@
         state.checked = [...next];
         refreshChecklist();
         save();
-        if (control.checked && phase.items.every(item => next.has(item.id))) {
+        if (control.checked && phase.id !== 'after-takeoff' && phase.items.every(item => next.has(item.id))) {
           advanceChecklist(phase, next);
         }
       });
-      row.append(control, make('span', '', label));
+      const content = make('span', 'item-content');
+      const main = make('span', 'item-main');
+      main.append(make('span', 'item-challenge', challenge), make('span', 'item-response', response));
+      content.append(main);
+      if (detail) content.append(make('small', 'item-detail', detail));
+      row.append(control, content);
       li.append(row);
       list.append(li);
       checks.set(id, control);
@@ -113,9 +135,35 @@
       heading.focus();
     }));
     const body = make('div', 'phase-body');
-    body.append(list, reset);
+    body.append(list);
+    if (phase.id === 'after-takeoff') {
+      const shortcuts = make('div', 'after-takeoff-tools');
+      shortcuts.append(make('span', 'after-takeoff-label', 'Continue flight (opens in new tabs)'));
+      for (const [href, title] of [
+        ['flight-plan.html', 'Flight Plan'],
+        ['fuel-monitor.html?aircraft=A320', 'Fuel Monitor'],
+      ]) {
+        const link = make('a', 'button', title + ' ↗');
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        shortcuts.append(link);
+      }
+      body.append(shortcuts);
+    }
+    body.append(reset);
     section.append(heading, body);
-    sections.set(phase.id, { section, heading, count, badge, reset });
+    const jump = make('a');
+    jump.href = '#' + section.id;
+    const jumpTitle = make('span', '', phase.name.toUpperCase());
+    const jumpCount = make('small');
+    jump.append(jumpTitle, jumpCount);
+    jump.addEventListener('click', event => {
+      event.preventDefault();
+      jumpToPhase(phase.id);
+    });
+    byId('a320-phase-nav').append(jump);
+    sections.set(phase.id, { section, heading, count, badge, reset, jump, jumpCount });
     byId('phases').append(section);
   });
 
@@ -124,12 +172,13 @@
     checks.forEach((control, id) => { control.checked = checked.has(id); });
     phases.forEach(phase => {
       const done = phase.items.filter(item => checked.has(item.id)).length;
-      const { count, reset, section, badge } = sections.get(phase.id);
-      count.textContent = done + '/' + phase.items.length;
+      const { count, reset, section, badge, jump, jumpCount } = sections.get(phase.id);
+      count.textContent = jumpCount.textContent = done + '/' + phase.items.length;
       const complete = done === phase.items.length;
       count.setAttribute('aria-label', done + ' of ' + phase.items.length + ' checks');
       badge.hidden = !complete;
       section.classList.toggle('complete', complete);
+      jump.classList.toggle('done', complete);
       reset.disabled = done === 0;
     });
     const progress = byId('progress');
@@ -140,8 +189,26 @@
     const complete = checked.size === items.length;
     status.textContent = complete ? 'Checklist complete' : checked.size + ' of ' + items.length + ' checks complete';
     status.classList.toggle('all-complete', complete);
+    byId('progress-label').textContent = checked.size + ' / ' + items.length + ' checks';
+    byId('next-incomplete').disabled = complete;
+    byId('next-incomplete').textContent = complete ? 'Checklist complete' : 'Next incomplete';
   }
 
+  function jumpToPhase(id) {
+    const target = sections.get(id);
+    if (!target) return;
+    target.section.open = true;
+    target.heading.focus({ preventScroll: true });
+    target.heading.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  byId('next-incomplete').addEventListener('click', () => {
+    const checked = new Set(state.checked);
+    const first = phases.find(phase => phase.items.some(item => !checked.has(item.id)));
+    if (first) jumpToPhase(first.id);
+  });
+  if (window.location.hash.startsWith('#checklist-phase-')) {
+    jumpToPhase(window.location.hash.slice('#checklist-phase-'.length));
+  }
   function advanceChecklist(phase, checked) {
     const next = nextIncompletePhase(phase.id, checked);
     sections.get(phase.id).section.open = false;
@@ -151,7 +218,7 @@
       section.open = true;
       target = heading;
     } else {
-      target = byId('progress-status');
+      target = byId('progress-label');
       target.tabIndex = -1;
     }
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
@@ -160,8 +227,16 @@
   }
   byId('expand').addEventListener('click', () => sections.forEach(({ section }) => { section.open = true; }));
   byId('collapse').addEventListener('click', () => sections.forEach(({ section }) => { section.open = false; }));
+  // One-click reset: preserve the briefing and other aircraft's independent checklist.
+  byId('reset-checklist').addEventListener('click', () => {
+    state.checked = [];
+    phases.forEach((phase, index) => { sections.get(phase.id).section.open = index < 2; });
+    refreshChecklist();
+    save();
+    byId('reset-checklist').focus();
+  });
 
-  groups.forEach(([name, fields], index) => {
+  function buildBriefingGroup([name, fields], index) {
     const group = make('details', 'field-group');
     group.open = index === 0;
     group.append(make('summary', '', name));
@@ -182,7 +257,7 @@
         });
       } else {
         input = make(kind === 'long' ? 'textarea' : 'input');
-        if (kind === 'long') input.rows = 3;
+        if (kind === 'long') input.rows = 2;
         else input.type = 'text';
         input.maxLength = kind === 'long' ? 1500 : 160;
         input.autocomplete = 'off';
@@ -193,7 +268,17 @@
       grid.append(field);
     });
     group.append(grid);
-    byId('fields').append(group);
+    return group;
+  }
+
+  briefingSections.forEach(([name, sectionGroups], index) => {
+    const section = make('details', 'briefing-phase');
+    section.open = index === 0;
+    section.append(make('summary', '', name));
+    const body = make('div', 'briefing-phase-body');
+    body.append(...sectionGroups.map(buildBriefingGroup));
+    section.append(body);
+    byId('fields').append(section);
   });
 
   function renderBriefing() {
@@ -209,6 +294,7 @@
     if (!name) return;
     if (value) state.briefing[name] = value; else delete state.briefing[name];
     save();
+    clearDashboardStatus(dashboardKeys.briefingGenerated);
     activeText = '';
     output.textContent = 'Briefing changed. Generate it again to see the latest details.';
     byId('copy').disabled = true;
@@ -219,7 +305,10 @@
 
   briefingForm.addEventListener('submit', event => {
     event.preventDefault();
-    feedback.textContent = renderBriefing() ? 'Briefing generated.' : 'Enter at least one briefing detail first.';
+    const text = renderBriefing();
+    feedback.textContent = text ? 'Briefing generated.' : 'Enter at least one briefing detail first.';
+    if (text) saveDashboardStatus(dashboardKeys.briefingGenerated, { generatedAt: new Date().toISOString(), flight: state.briefing.flight || '' });
+    else clearDashboardStatus(dashboardKeys.briefingGenerated);
   });
 
   byId('copy').addEventListener('click', async () => {
@@ -239,11 +328,14 @@
 
   byId('print').addEventListener('click', () => { if (activeText) window.print(); });
 
-  byId('clear-briefing').addEventListener('click', () => ask('Clear approach briefing?', 'All briefing fields will be cleared. Your checklist will stay as it is.', () => {
+  byId('clear-briefing').addEventListener('click', () => ask('Clear full flight briefing?', 'All briefing fields will be cleared. Your checklist will stay as it is.', () => {
     state.briefing = {};
+    window.CraBriefingSummary?.clear();
     briefingForm.querySelectorAll('input, select, textarea').forEach(control => { control.value = ''; });
     renderBriefing();
     save();
+    clearDashboardStatus(dashboardKeys.briefingGenerated);
+    clearDashboardStatus(dashboardKeys.performance);
     feedback.textContent = 'Briefing cleared.';
     if (pendingPlan) showPlanPreview();
   }));
@@ -255,12 +347,16 @@
   const simbriefButton = byId('simbrief-fetch');
   const identityKey = storageKey + '.simbrief-identity';
   const fieldLabels = new Map(groups.flatMap(([, fields]) => fields.map(([id, label]) => [id, label])));
-  let pendingPlan;
+  let pendingPlan, pendingSummary;
 
-  try { simbriefIdentity.value = window.localStorage.getItem(identityKey) || ''; } catch { /* optional preference */ }
+  try {
+    simbriefIdentity.value = window.localStorage.getItem(identityKey) ||
+      window.localStorage.getItem('cra.private.simbriefPilot') || '';
+  } catch { /* optional preference */ }
 
   function discardPreview() {
     pendingPlan = undefined;
+    pendingSummary = undefined;
     simbriefPreview.hidden = true;
     byId('simbrief-values').replaceChildren();
   }
@@ -308,8 +404,9 @@
         throw new Error('SimBrief returned an unreadable response. Please try again.');
       }
       pendingPlan = readSimbriefPlan(plan);
+      pendingSummary = plan;
       showPlanPreview();
-      simbriefStatus.textContent = 'Plan ready to review. Your briefing has not changed.';
+      simbriefStatus.textContent = 'Plan ready to review. Your briefing fields have not changed.';
       try { window.localStorage.setItem(identityKey, identity); } catch { /* optional preference */ }
     } catch (error) {
       simbriefStatus.textContent = controller.signal.aborted ? 'SimBrief did not respond in time. Try again.'
@@ -330,18 +427,29 @@
 
   byId('simbrief-apply').addEventListener('click', () => {
     if (!pendingPlan) return;
+    const appliedPlan = pendingPlan;
+    const summaryPlan = pendingSummary;
     Object.entries(weatherUpdates(pendingPlan, state.briefing)).forEach(([id, value]) => {
       if (value) state.briefing[id] = value; else delete state.briefing[id];
       briefingForm.elements.namedItem(id).value = value;
     });
     save();
+    clearDashboardStatus(dashboardKeys.briefingGenerated);
+    clearDashboardStatus(dashboardKeys.performance);
     renderBriefing();
+    window.CraBriefingSummary?.apply(summaryPlan);
     discardPreview();
-    simbriefStatus.textContent = 'Plan imported. You can now edit the briefing below.';
-    feedback.textContent = 'Review the imported runway and weather against current simulator conditions. ATIS is not filled by the import.';
-    byId('briefing-form').elements.namedItem('flight').focus();
+    simbriefStatus.textContent = 'Plan imported. Expand Manual briefing & notes to edit.';
+    byId('brief-import').open = false;
+    feedback.textContent = 'Verify imported runways, procedures and weather in the simulator. Enter ATIS and initial ATC clearance manually.';
+    byId('ofp-summary').scrollIntoView({block:'start', behavior:'smooth'});
   });
 
   refreshChecklist();
   renderBriefing();
+  // Match the E175 panel landing while respecting saved back/forward scroll positions.
+  if (window.location.hash === '#checklist' &&
+      performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+    requestAnimationFrame(() => byId('checklist').scrollIntoView({ block: 'start', behavior: 'instant' }));
+  }
 })();

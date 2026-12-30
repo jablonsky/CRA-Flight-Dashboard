@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d090d">
+  <title>Pilot Converters | Crown &amp; Rose Airways</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="back-to-top.js" defer></script>
+  <style>
+    .converter-categories {display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1rem}
+    .converter-categories button {min-height:40px;flex:1 1 120px}
+    .converter-categories button[aria-pressed="true"] {background:var(--rose);color:var(--ink);border-color:var(--rose)}
+    .converter-grid {display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr);gap:1rem;align-items:start}
+    .converter-grid h2 {font-size:1.5rem}
+    .converter-value {display:flex;flex-direction:column;gap:.3rem;margin:1rem 0}
+    .converter-value input {font-size:clamp(1.45rem,4vw,2.15rem);font-variant-numeric:tabular-nums;min-height:64px}
+    .converter-input .actions {margin-top:.75rem}
+    .converter-help {color:var(--muted);font-size:.875rem;margin:.65rem 0}
+    .converter-results {display:grid;gap:.45rem;margin-top:.9rem}
+    .converter-result {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:1rem;align-items:center;text-align:left;justify-content:stretch;width:100%;padding:.72rem .85rem;min-height:58px;background:var(--panel)}
+    .converter-result[aria-pressed="true"] {border-color:var(--rose);background:var(--surface)}
+    .converter-result small {display:block;color:var(--muted);font-size:.78rem;font-weight:500}
+    .converter-result strong {font-size:1.12rem;color:var(--text);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+    .converter-result[aria-pressed="true"] strong {color:var(--rose)}
+    .converter-result-name {min-width:0}
+    .converter-error {min-height:1.4em;color:var(--rose)}
+    .converter-foot {margin:.85rem 0 0;font-size:.875rem;color:var(--muted)}
+    @media(max-width:700px){.converter-grid{grid-template-columns:1fr}.converter-categories button{flex:1 1 95px}.converter-result{gap:.6rem}}
+    @media(max-width:360px){.converter-result strong{font-size:1rem}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html">Flight Plan</a>
+        <a href="performance.html">Performance</a>
+        <a href="converters.html" aria-current="page">Converters</a>
+        <a href="fuel-monitor.html">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <div class="workspace">
+      <section class="panel" aria-labelledby="converter-title">
+        <header class="panel-head">
+          <p class="eyebrow">CRA PILOT TOOLS · UNIVERSAL</p>
+          <h1 id="converter-title">Pilot converters</h1>
+          <p>Convert common aviation units instantly. Choose a category and input unit, or select a result to convert from that unit instead.</p>
+        </header>
+        <noscript><p>Enable JavaScript to use the unit converters.</p></noscript>
+        <nav class="converter-categories" id="converter-categories" aria-label="Conversion category"></nav>
+        <div class="converter-grid">
+          <section class="calculator-card converter-input" aria-labelledby="input-heading">
+            <p class="eyebrow">INPUT</p>
+            <h2 id="input-heading">Speed</h2>
+            <label class="field converter-value">
+              <span id="value-label">Enter speed</span>
+              <input type="number" inputmode="decimal" step="any" id="converter-input" autocomplete="off">
+            </label>
+            <label class="field">
+              <span>Input unit</span>
+              <select id="converter-unit"></select>
+            </label>
+            <div class="actions"><button type="button" class="quiet" id="converter-reset">Reset example</button></div>
+            <p class="converter-error" id="converter-error" role="status"></p>
+            <p class="converter-help" id="converter-note"></p>
+          </section>
+          <section class="calculator-card" aria-labelledby="result-title">
+            <p class="eyebrow">LIVE RESULTS</p>
+            <h2 id="result-title">Speed conversions</h2>
+            <div class="converter-results" id="converter-results" aria-label="Conversion results"></div>
+            <p class="converter-help">Select a result to make it the input unit; the physical quantity stays the same.</p>
+          </section>
+        </div>
+        <p class="converter-foot">Works offline once loaded. Unit conversions only; not an aircraft performance or altimetry model. For flight simulation, verify the units and applicable pressure reference against your OFP and simulator displays.</p>
+      </section>
+    </div>
+    <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+  </main>
+  <button class="back-to-top" id="back-to-top" type="button" hidden><span aria-hidden="true">↑</span> Back to top</button>
+
+<script>
+const linear=(id,name,symbol,factor)=>({id,name,symbol,toBase:x=>x*factor,fromBase:x=>x/factor});
+const CATEGORIES=[
+ {id:'speed',name:'Speed',defaultUnit:'kt',defaultValue:250,note:'Knots and km/h are common horizontal speeds; ft/min is commonly used for vertical speed. A unit conversion does not change the direction or type of speed.',units:[
+  linear('kt','Knots','kt',1852/3600),linear('kmh','Kilometres per hour','km/h',1000/3600),linear('mph','Miles per hour','mph',1609.344/3600),linear('ms','Metres per second','m/s',1),linear('fpm','Feet per minute','ft/min',0.3048/60)]},
+ {id:'distance',name:'Distance',defaultUnit:'nm',defaultValue:100,note:'One nautical mile is exactly 1,852 metres; statute miles use 1,609.344 metres.',units:[
+  linear('nm','Nautical miles','NM',1852),linear('km','Kilometres','km',1000),linear('mi','Statute miles','mi',1609.344),linear('ft','Feet','ft',0.3048),linear('m','Metres','m',1)]},
+ {id:'altitude',name:'Altitude',defaultUnit:'ft',defaultValue:35000,note:'Flight level (FL) is pressure altitude expressed in hundreds of feet on standard pressure (1013.25 hPa / 29.92 inHg). The FL conversion here assumes pressure altitude; it does not convert QNH altitude to pressure altitude or geometric height.',units:[
+  linear('ft','Feet','ft',0.3048),linear('m','Metres','m',1),linear('fl','Flight level (standard pressure)','FL',30.48)]},
+ {id:'pressure',name:'Pressure',defaultUnit:'hpa',defaultValue:1013.25,note:'hPa and millibars have the same numerical value. Pressure unit conversion alone does not calculate QNH, QFE or altitude.',units:[
+  linear('hpa','Hectopascals / millibars','hPa / mb',100),linear('inhg','Inches of mercury','inHg',3386.389),linear('psi','Pounds per square inch','psi',6894.757293168),linear('pa','Pascals','Pa',1)]},
+ {id:'temperature',name:'Temperature',defaultUnit:'c',defaultValue:15,note:'Converts absolute temperatures (not temperature differences). Negative Celsius and Fahrenheit values are supported down to absolute zero.',units:[
+  {id:'c',name:'Celsius',symbol:'°C',toBase:x=>x+273.15,fromBase:x=>x-273.15},
+  {id:'f',name:'Fahrenheit',symbol:'°F',toBase:x=>(x-32)*5/9+273.15,fromBase:x=>(x-273.15)*9/5+32},
+  {id:'k',name:'Kelvin',symbol:'K',toBase:x=>x,fromBase:x=>x}]},
+ {id:'weight',name:'Weight',defaultUnit:'kg',defaultValue:1000,note:'These are mass conversions, suitable for aircraft weight and fuel mass figures reported in kilograms or pounds. Fuel volume requires a separate density assumption.',units:[
+  linear('kg','Kilograms','kg',1),linear('lb','Pounds','lb',0.45359237),linear('t','Metric tonnes','t',1000)]}
+];
+function convert(category,from,to,value) {
+ const source=category.units.find(u=>u.id===from),target=category.units.find(u=>u.id===to);
+ if(!source||!target||!Number.isFinite(value))throw Error('Enter a valid finite number.');
+ const base=source.toBase(value);
+ if(!Number.isFinite(base))throw Error('Value is too large.');
+ if(category.id==='temperature'&&base < -1e-9)throw Error('Temperature cannot be below absolute zero.');
+ if((category.id==='weight'||category.id==='distance'||category.id==='pressure')&&base<0)throw Error('Enter a non-negative value.');
+ const result=target.fromBase(category.id==='temperature'&&Math.abs(base)<1e-9?0:base);
+ if(!Number.isFinite(result))throw Error('Result is too large.');
+ return Math.abs(result)<1e-12?0:result;
+}
+const $=id=>document.getElementById(id);
+const input=$('converter-input'),unitSelect=$('converter-unit'),results=$('converter-results'),tabs=$('converter-categories');
+const drafts=new Map(CATEGORIES.map(c=>[c.id,{unit:c.defaultUnit,value:String(c.defaultValue)}]));
+let active=CATEGORIES[0];
+let exactBase=null;
+const fmt=new Intl.NumberFormat('en-GB',{maximumFractionDigits:6});
+function format(x){return x!==0&&(Math.abs(x)<0.000001||Math.abs(x)>=1e12)?x.toExponential(6):fmt.format(x);}
+function inputString(x){return String(Number(x.toPrecision(14)));}
+function persist(){drafts.set(active.id,{unit:unitSelect.value,value:input.value});}
+function choose(id){
+ if(active.id!==id)persist();
+ active=CATEGORIES.find(c=>c.id===id)||CATEGORIES[0];const draft=drafts.get(active.id);
+ exactBase=null;
+ $('input-heading').textContent=active.name;$('value-label').textContent='Enter '+active.name.toLowerCase();$('result-title').textContent=active.name+' conversions';$('converter-note').textContent=active.note;
+ unitSelect.replaceChildren();
+ for(const u of active.units){const o=document.createElement('option');o.value=u.id;o.textContent=u.name+' ('+u.symbol+')';unitSelect.append(o);}
+ unitSelect.value=draft.unit;input.value=draft.value;
+ for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.dataset.category===active.id));
+ update();
+}
+function number(){return input.value.trim()===''?null:Number(input.value);}
+function update(){
+ persist();$('converter-error').textContent='';results.replaceChildren();
+ const n=number(),source=active.units.find(u=>u.id===unitSelect.value);
+ let values=[];
+ if(n!==null&&input.validity.valid){
+  try{values=active.units.map(u=>({u,value:convert(active,source.id,u.id,n)}));if(exactBase!==null)values=active.units.map(u=>({u,value:u.fromBase(exactBase)}));}
+  catch(e){$('converter-error').textContent=e.message;}
+ }else if(n!==null||input.validity.badInput)$('converter-error').textContent='Enter a valid number.';
+ for(const u of active.units){
+  const v=values.find(x=>x.u.id===u.id);const b=document.createElement('button');b.type='button';b.className='converter-result';b.setAttribute('aria-pressed',String(u.id===source.id));b.disabled=!v;
+  const name=document.createElement('span');name.className='converter-result-name';name.textContent=u.name;
+  const small=document.createElement('small');small.textContent=u.symbol+(u.id===source.id?' · input':'');name.append(small);
+  const value=document.createElement('strong');value.textContent=v?format(v.value):'—';b.append(name,value);
+  if(v)b.addEventListener('click',()=>{exactBase=exactBase===null?source.toBase(n):exactBase;unitSelect.value=u.id;input.value=inputString(u.fromBase(exactBase));update();input.focus();input.select();});
+  results.append(b);
+ }
+}
+for(const category of CATEGORIES){const b=document.createElement('button');b.type='button';b.dataset.category=category.id;b.textContent=category.name;b.addEventListener('click',()=>choose(category.id));tabs.append(b);}
+input.addEventListener('input',()=>{exactBase=null;update();});
+// Choosing a different unit via the selector reinterprets the typed number;
+// clicking a result instead preserves and converts the quantity.
+unitSelect.addEventListener('change',()=>{exactBase=null;update();});
+$('converter-reset').addEventListener('click',()=>{exactBase=null;unitSelect.value=active.defaultUnit;input.value=String(active.defaultValue);update();});
+choose('speed');
+</script>
+</body>
+</html>

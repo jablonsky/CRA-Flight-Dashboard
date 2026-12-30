@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d090d">
+  <title>Flight Plan | Crown &amp; Rose Airways</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="dashboard-model.js" defer></script>
+  <script src="cra-integrations.js" defer></script>
+  <script src="back-to-top.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="brand" href="dashboard.html">
+        <span class="crest" aria-hidden="true"><svg viewBox="0 0 28 28" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.3"><path d="m5 9 5 4 4-7 4 7 5-4-2.5 10h-13ZM8 22h12"/><circle cx="14" cy="5" r="1"/><circle cx="4" cy="8" r="1"/><circle cx="24" cy="8" r="1"/></svg></span>
+        <span><strong>Crown &amp; Rose Airways</strong><small>VIRTUAL FLIGHT OPERATIONS</small></span>
+      </a>
+      <nav class="cra-workflow" aria-label="Flight workflow">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="index.html#briefing">Before Flight</a>
+        <a href="startup.html">Cold &amp; Dark (A320)</a>
+        <a href="flight-plan.html" aria-current="page">Flight Plan</a>
+        <a href="performance.html">Performance</a>
+        <a href="converters.html">Converters</a>
+        <a href="fuel-monitor.html">Fuel Monitor</a>
+        <a href="vatsim.html">VATSIM</a>
+        <a href="training-flows.html">Training (A320)</a>
+        <a href="index.html#checklist">A320 Checklist</a>
+        <a href="e175-checklist.html">E175 Checklist</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <noscript><p>Enable JavaScript to load your flight plan from SimBrief.</p></noscript>
+    <div class="workspace">
+      <section class="panel" id="cra-integrations" aria-labelledby="flight-plan-title">
+        <header class="panel-head">
+          <p class="eyebrow">FLIGHT DISPATCH · SIMBRIEF</p>
+          <h1 id="flight-plan-title">Flight Plan</h1>
+          <p>Generate your flight in SimBrief with LIDO selected, then load the latest plan here. No PDF required.</p>
+        </header>
+        <form id="cra-dispatch-form">
+          <label class="field">
+            <span>SimBrief Pilot ID</span>
+            <input id="cra-pilot" inputmode="numeric" pattern="[0-9]+" required autocomplete="off" maxlength="20">
+          </label>
+          <div class="actions">
+            <button class="primary" type="submit">Load latest flight</button>
+            <button type="button" id="cra-forget">Forget ID</button>
+          </div>
+        </form>
+        <p id="cra-status" role="status">No flight loaded.</p>
+        <div class="actions">
+          <a class="button" href="https://dispatch.simbrief.com/" target="_blank" rel="noopener noreferrer">SimBrief Dispatch</a>
+          <a class="button" href="https://charts.navigraph.com/" target="_blank" rel="noopener noreferrer">Navigraph Charts / Moving Map</a>
+          <a class="button" href="https://navigraph.com/downloads" target="_blank" rel="noopener noreferrer">Navigraph downloads</a>
+          <a id="cra-raw" class="button" target="_blank" rel="noopener noreferrer" hidden>Open raw plan</a>
+        </div>
+        <dl id="cra-plan" class="dispatch-summary"></dl>
+        <div id="cra-route" hidden>
+          <h2>Planned route</h2>
+          <p id="cra-route-text" class="dispatch-route"></p>
+        </div>
+        <section id="cra-ofp" class="ofp-view" aria-labelledby="cra-ofp-title" hidden>
+          <div class="ofp-heading">
+            <h2 id="cra-ofp-title">Operational Flight Plan</h2>
+            <div class="ofp-actions">
+              <button id="cra-ofp-outline" type="button" aria-expanded="false" aria-controls="cra-ofp-chapters" hidden>Outline</button>
+              <a class="button quiet" href="performance.html">Performance</a>
+              <a class="button quiet" href="fuel-monitor.html">Fuel Monitor</a>
+              <a class="button quiet" href="index.html#checklist">Checklist</a>
+              <button id="cra-ofp-copy" type="button">Copy</button>
+            </div>
+          </div>
+          <div class="ofp-layout">
+            <nav id="cra-ofp-chapters" class="ofp-chapters" aria-labelledby="cra-ofp-chapters-title" hidden>
+              <h3 id="cra-ofp-chapters-title">Flight plan outline</h3>
+              <ul id="cra-ofp-chapter-list"></ul>
+            </nav>
+            <pre id="cra-ofp-text" class="ofp-text" tabindex="0" aria-label="Formatted SimBrief flight plan"></pre>
+          </div>
+          <p id="cra-ofp-copy-status" class="ofp-copy-status" role="status"></p>
+        </section>
+        <p class="dispatch-note">Simulator only. This is the latest generated plan, not live aircraft data. Your Pilot ID is stored in this browser and sent to SimBrief when you request a plan.</p>
+      </section>
+    </div>
+    <footer><span>CROWN &amp; ROSE AIRWAYS</span><span>MSFS companion · Not for real-world flight</span></footer>
+  </main>
+  <button class="back-to-top" id="back-to-top" type="button" hidden>
+    <span aria-hidden="true">↑</span> Back to top
+  </button>
+</body>
+</html>
