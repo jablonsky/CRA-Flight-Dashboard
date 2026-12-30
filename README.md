@@ -6,7 +6,7 @@ Open `dashboard.html` in a modern browser for the operations dashboard, or `inde
 - **Before Flight:** the full flight briefing and SimBrief import open at `index.html` or `index.html#briefing`. Fill in **Takeoff & Departure**, **Climb, Cruise & Descent**, and **Approach & Landing**, then select **Generate briefing** to copy or print one document in flight order. Empty fields and phases are omitted from the generated text. Existing saved approach fields are retained. **Clear briefing** leaves checklist progress intact.
 - **Flight Plan:** open the standalone `flight-plan.html` page from the top navigation to view the latest SimBrief OFP without a PDF.
 - **Cold & Dark:** open `startup.html` for the Fenix A320 simulator flow from power-up through after start. Tick steps as you go. Progress is separate from the In Flight checklist and stays in the current tab session.
-- **Training Flows:** open `training-flows.html` for a phase index from cockpit preparation through after landing. Third-party diagrams from the private copy are not included pending publication permission.
+- **Training Flows:** open `training-flows.html` for 14 A320 simulator diagrams from cockpit preparation through after landing. The original source credit is retained.
 - **Aircraft references:** dedicated A320 and E175 checklists, colour-coded quick references, and an E175 abnormal/emergency training reference.
 - **Pilot tools:** fuel cross-check calculator, fuel monitor, unit converters, descent and wind tools, live VATSIM network view, and detailed SimBrief briefing with route map and optional terrain lookup.
 - **Persistence:** the briefing and checklist share a browser storage key. The Flight Plan page remembers your Pilot ID but does not store the OFP text. Browsers may restrict local storage and clipboard access for files opened directly. The portal offers manual copying if clipboard access fails.
@@ -47,4 +47,9 @@ Run `node --test *.test.cjs` for the data-logic tests.
 
 ## Safety and privacy
 
-This is a simulator companion only, not approved flight documentation or a QRH. Verify aircraft-specific data in the installed simulator EFB and applicable manuals. The public source does not include personal flight logs, private documents, or third-party training diagrams. User-entered flight identifiers and cached data are stored in the browser; external services are queried only by the relevant features.
+This is a simulator companion only, not approved flight documentation or a QRH. Verify aircraft-specific data in the installed simulator EFB and applicable manuals. The public source does not include personal flight logs, or private documents. User-entered flight identifiers and cached data are stored in the browser; external services are queried only by the relevant features.
+
+
+## Training diagram attribution
+
+The diagrams under `assets/training-flows/` are credited to **A320 Sim Training Notes**. They are included with the project owner’s confirmation that free, non-commercial redistribution is permitted. Preserve the original credits; no commercial or unrestricted relicensing permission is claimed. This note applies separately to the images, not as an open-source software licence.
